@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 原生 SDLC 实战手册 — 如何借助 AI 逐阶段改造你的软件开发生命周期</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f1e1d;
+    --ink-soft: #57534e;
+    --ink-faint: #8a8680;
+    --orange: #d97757;
+    --orange-soft: #f5e3dc;
+    --cream: #f5f3ee;
+    --cream-2: #faf9f5;
+    --line: #e8e5df;
+    --code-bg: #1f1e1d;
+    --code-fg: #f2f0eb;
+    --code-dim: #9c9891;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, "Times New Roman", serif;
+    --sans: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--serif);
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.8;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部导航 ===== */
+  .site-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1280px; margin: 0 auto; padding: 0 24px;
+    height: 64px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .brand svg { display: block; }
+  .brand-name { font-family: var(--sans); font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
+  .nav-links { display: flex; align-items: center; gap: 26px; font-family: var(--sans); font-size: 14.5px; font-weight: 500; }
+  .nav-links a { text-decoration: none; color: var(--ink-soft); transition: color .15s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-right { display: flex; align-items: center; gap: 18px; font-family: var(--sans); font-size: 14.5px; font-weight: 500; }
+  .nav-right a.login { text-decoration: none; color: var(--ink); }
+  .btn-try {
+    background: var(--orange); color: #fff !important; text-decoration: none;
+    padding: 8px 18px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    transition: background .15s;
+  }
+  .btn-try:hover { background: #c96545; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+
+  /* ===== 面包屑 ===== */
+  .breadcrumb-wrap { max-width: 760px; margin: 0 auto; padding: 22px 24px 0; }
+  .breadcrumb { font-family: var(--sans); font-size: 13.5px; color: var(--ink-faint); }
+  .breadcrumb a { color: var(--ink-faint); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--orange); }
+  .breadcrumb .sep { margin: 0 8px; }
+
+  /* ===== 文章头部 ===== */
+  .article-header { max-width: 760px; margin: 0 auto; padding: 22px 24px 10px; }
+  .kicker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .kicker a {
+    font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: .02em;
+    color: var(--ink-soft); text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 13px;
+    background: var(--cream-2); transition: all .15s;
+  }
+  .kicker a:hover { border-color: var(--orange); color: var(--orange); }
+  h1.title {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(38px, 5.6vw, 56px); line-height: 1.15; letter-spacing: -.015em;
+  }
+  .subtitle {
+    margin-top: 14px; font-family: var(--serif); font-size: 19px;
+    color: var(--ink-soft); line-height: 1.6;
+  }
+  .meta {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-family: var(--sans); font-size: 13px; color: var(--ink-soft);
+    display: flex; flex-wrap: wrap; gap: 8px 26px;
+  }
+  .meta .m-label { color: var(--ink-faint); margin-right: 6px; font-weight: 500; }
+  .meta .m-val { font-weight: 500; color: var(--ink); }
+  .meta a.m-val { color: var(--orange); text-decoration: none; }
+  .meta .sep-dot { color: var(--line); }
+
+  /* ===== 正文布局 ===== */
+  .article-body { max-width: 760px; margin: 0 auto; padding: 18px 24px 60px; }
+  .lead { font-size: 18.5px; color: var(--ink); }
+  p { margin: 0 0 1.05em; }
+  a.inline { color: var(--ink); text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  a.inline:hover { color: var(--orange); }
+  strong { font-weight: 700; }
+  em { font-style: italic; }
+
+  h2 {
+    font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.3;
+    margin: 2.2em 0 .7em; letter-spacing: -.01em;
+  }
+  h3 {
+    font-family: var(--serif); font-weight: 600; font-size: 21.5px; line-height: 1.4;
+    margin: 1.6em 0 .6em;
+  }
+  h4 {
+    font-family: var(--sans); font-weight: 600; font-size: 14.5px; letter-spacing: .01em;
+    margin: 1.5em 0 .5em; text-transform: none;
+  }
+  ul, ol { margin: 0 0 1.1em 1.4em; }
+  li { margin-bottom: .4em; }
+  li > ul, li > ol { margin-top: .55em; }
+
+  /* ===== 阶段编号 ===== */
+  .stage-head { display: flex; align-items: baseline; gap: 20px; margin: 2.4em 0 .8em; }
+  .stage-num {
+    font-family: var(--sans); font-weight: 700; font-size: 20px; color: var(--orange);
+    letter-spacing: .08em; flex-shrink: 0;
+  }
+  .stage-head h2 { margin: 0; }
+  .stage-lead { font-size: 18.5px; color: var(--ink-soft); margin-bottom: 1.1em; }
+
+  /* ===== 目录 ===== */
+  .toc {
+    border: 1px solid var(--line); border-radius: 10px; background: var(--cream-2);
+    padding: 20px 26px; margin: 1.8em 0 2.2em;
+  }
+  .toc-title { font-family: var(--sans); font-weight: 700; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
+  .toc ol { list-style: none; margin: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; margin-bottom: 5px; }
+  .toc li a {
+    font-family: var(--sans); font-size: 14.5px; color: var(--ink-soft); text-decoration: none;
+    display: inline-block; padding: 2px 0; border-bottom: 1px solid transparent;
+  }
+  .toc li a::before { content: counter(toc) "  "; color: var(--orange); font-weight: 600; margin-right: 6px; }
+  .toc li a:hover { color: var(--ink); border-bottom-color: var(--orange); }
+
+  /* ===== 代码块 ===== */
+  .code-block { margin: 1.2em 0 1.5em; }
+  .code-block .code-label {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-faint);
+    margin-bottom: 8px; letter-spacing: .02em;
+  }
+  .code-block pre {
+    background: var(--code-bg); color: var(--code-fg); border-radius: 10px;
+    padding: 20px 22px; overflow-x: auto; font-size: 13px; line-height: 1.65;
+    font-family: var(--mono);
+  }
+  .code-block pre code { font-family: inherit; }
+  .code-block pre .cm { color: var(--code-dim); } /* 注释/次要 */
+  .code-block pre .hl { color: #e8a78f; }         /* 高亮 */
+
+  /* ===== 表格 ===== */
+  .table-wrap { overflow-x: auto; margin: 1.2em 0 1.6em; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; min-width: 560px; }
+  thead th {
+    text-align: left; padding: 10px 14px; background: var(--cream);
+    font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); line-height: 1.6; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  tbody td code, thead th code { font-family: var(--mono); font-size: 12.5px; background: var(--cream-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+
+  /* ===== 行内代码 ===== */
+  code.inline {
+    font-family: var(--mono); font-size: .82em; background: var(--cream-2);
+    border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--ink);
+  }
+
+  /* ===== Traditional / AI-native 对比卡片 ===== */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1.2em 0 1.5em; }
+  @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
+  .cmp-card { border-radius: 10px; padding: 16px 20px; font-size: 15px; line-height: 1.7; }
+  .cmp-card .cmp-tag {
+    display: inline-block; font-family: var(--sans); font-weight: 700; font-size: 11.5px;
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 7px;
+    border-radius: 999px; padding: 3px 12px;
+  }
+  .cmp-traditional { background: var(--cream-2); border: 1px solid var(--line); color: var(--ink-soft); }
+  .cmp-traditional .cmp-tag { background: #ece9e2; color: var(--ink-soft); }
+  .cmp-ainative { background: var(--orange-soft); border: 1px solid #ecc7b8; color: var(--ink); }
+  .cmp-ainative .cmp-tag { background: var(--orange); color: #fff; }
+  .cmp-card p { margin-bottom: 0; }
+
+  /* ===== 信息面板（Prerequisites / Infrastructure / Governance / Measure）===== */
+  .panel {
+    border: 1px solid var(--line); border-left: 3px solid var(--orange);
+    background: var(--cream-2); border-radius: 0 10px 10px 0;
+    padding: 14px 20px; margin: 1.1em 0 1.5em; font-size: 15px; line-height: 1.7;
+  }
+  .panel p { margin-bottom: .7em; }
+  .panel p:last-child { margin-bottom: 0; }
+  .panel .p-label {
+    display: block; font-family: var(--sans); font-weight: 700; font-size: 12px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--orange); margin-bottom: 4px;
+  }
+  .panel + .panel { margin-top: -1em; }
+
+  /* ===== 侧边栏/强调框 ===== */
+  .callout {
+    border-radius: 10px; background: var(--cream); padding: 16px 22px;
+    margin: 1.3em 0; font-size: 15.5px; line-height: 1.7;
+  }
+  .callout .callout-tag {
+    font-family: var(--sans); font-weight: 700; font-size: 11.5px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--orange); display: block; margin-bottom: 6px;
+  }
+  .callout p { margin-bottom: .7em; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* ===== 图示区 ===== */
+  .figure { margin: 1.4em 0 1.8em; }
+  .figure .fig-inner { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px 16px 10px; }
+  .figure figcaption {
+    font-family: var(--sans); font-size: 13px; color: var(--ink-faint);
+    text-align: center; margin-top: 12px; padding: 0 10px;
+  }
+  .figure figcaption code { font-family: var(--mono); font-size: 12px; }
+
+  /* ===== 结语/资源 ===== */
+  .closing { margin-top: 2.4em; }
+  .resources { margin: 1em 0; }
+  .resource-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 1em 0; }
+  @media (max-width: 640px) { .resource-grid { grid-template-columns: 1fr; } }
+  .resource-card {
+    display: block; background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; padding: 14px 16px; text-decoration: none;
+    transition: border-color .15s;
+  }
+  .resource-card:hover { border-color: var(--orange); }
+  .resource-card .rc-title { display: block; color: var(--ink); font-size: 15px; line-height: 1.45; font-weight: 500; }
+  .resource-card:hover .rc-title { color: var(--orange); }
+  .resource-card .rc-url { display: block; margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--ink-faint); }
+  .thanks { color: var(--ink-soft); font-size: 14.5px; line-height: 1.6; margin-top: 1.6em; }
+
+  /* ===== 页脚 ===== */
+  .site-footer { background: var(--cream); border-top: 1px solid var(--line); padding: 44px 24px 32px; font-family: var(--sans); }
+  .footer-inner { max-width: 1180px; margin: 0 auto; }
+  .footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr) 1.4fr; gap: 36px; }
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  .footer-col h5 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 14px; }
+  .footer-col ul { list-style: none; margin: 0; }
+  .footer-col li { margin-bottom: 9px; }
+  .footer-col a { color: var(--ink-soft); text-decoration: none; font-size: 13.5px; }
+  .footer-col a:hover { color: var(--orange); }
+  .footer-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .footer-note { color: var(--ink-faint); font-size: 12.5px; line-height: 1.6; }
+  .footer-bottom {
+    margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;
+    color: var(--ink-faint); font-size: 12.5px;
+  }
+  .footer-bottom a { color: var(--ink-faint); text-decoration: none; }
+  .footer-bottom a:hover { color: var(--orange); }
+
+  /* 徽章式小标签 */
+  .badge {
+    display: inline-block; font-family: var(--sans); font-weight: 600; font-size: 11.5px;
+    color: var(--ink-soft); background: var(--cream); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px 10px; vertical-align: 2px;
+  }
+  .kv { margin: 0 0 1em; }
+  .kv dt { font-family: var(--sans); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); margin-bottom: 4px; }
+  .kv dd { margin: 0 0 10px; font-size: 15px; color: var(--ink-soft); }
+  .kv dd:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================== 顶部导航 ===================== -->
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" stroke="#1f1e1d" stroke-width="2.4" fill="none"/>
+        <circle cx="16" cy="16" r="6.5" fill="#d97757"/>
+      </svg>
+      <span class="brand-name">Claude</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#">Meet Claude</a>
+      <a href="#">Platform</a>
+      <a href="#">Solutions</a>
+      <a href="#">Pricing</a>
+      <a href="#">Resources</a>
+    </nav>
+    <div class="nav-right">
+      <a class="login" href="#">Login</a>
+      <a class="btn-try" href="#">Try Claude</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== 面包屑 ===================== -->
+<div class="breadcrumb-wrap">
+  <div class="breadcrumb">
+    <a href="#">Blog</a><span class="sep">/</span><span>AI 原生 SDLC 实战手册</span>
+  </div>
+</div>
+
+<!-- ===================== 文章头部 ===================== -->
+<header class="article-header">
+  <div class="kicker">
+    <a href="#">Enterprise AI</a>
+    <a href="#">Claude Code</a>
+  </div>
+  <h1 class="title">AI 原生 SDLC 实战手册</h1>
+  <p class="subtitle">如何借助 AI 逐阶段改造你的软件开发生命周期。</p>
+  <div class="meta">
+    <span class="meta-item"><span class="m-label">分类</span><span class="m-val">Enterprise AI / Claude Code</span></span>
+    <span class="meta-item"><span class="m-label">产品</span><span class="m-val">Claude Enterprise / Claude Code / Claude Tag</span></span>
+    <span class="meta-item"><span class="m-label">日期</span><span class="m-val">2026 年 8 月 21 日</span></span>
+    <span class="meta-item"><span class="m-label">阅读时长</span><span class="m-val">5 分钟</span></span>
+    <span class="meta-item"><span class="m-label">作者</span><a class="m-val" href="#">Louis Claxton</a></span>
+  </div>
+</header>
+
+<!-- ===================== 正文 ===================== -->
+<article class="article-body">
+
+  <h2 id="sec-bottleneck">代码不再是瓶颈</h2>
+
+  <p class="lead">组织已经开始以一年前难以想象的速度使用 AI 编写代码，然而围绕代码的流程却没有以同样的速度改变。</p>
+
+  <p>许多工程团队仍然保留着相同的审批关卡、评审、交接和策略，这阻碍了使用 Claude Code 这类智能体编码方案所获得的生产力提升被真正兑现。</p>
+
+  <p>软件开发生命周期（SDLC）是将软件从想法带到生产环境的过程。大多数组织都运行着某种包含六个阶段的版本，涵盖软件的规划、设计、构建、测试、部署和维护。传统上，每个阶段都是一个由不同角色负责的独立环节：产品经理编写需求，技术架构师将其转化为设计，工程师按设计构建，受监管企业的 QA 团队负责验证，发布团队负责上线，运营团队监控运行中的系统。工作通过文档、工单和签字在各个阶段之间流转。</p>
+
+  <p>传统 SDLC 流程繁复，是为了在每一步都确保问责与控制。然而，传统 SDLC 是在"编写和实现代码是最耗时、最昂贵的阶段"这一前提下，为最大化效率而设计的——而如今已不再如此。PRD、估算仪式和产品安全评审的存在，都是为了在可能长达数周、数月甚至数季度的开发过程中强制各方保持一致。</p>
+
+  <p>传统 SDLC 还包含一些假设"每一步都由人类执行"的控制手段。而那些创造最大价值的组织，已经围绕智能体 AI 现在能够做到的事情重建了流程，同时确保人类始终在环（human in the loop）。在本指南中，我们将结合服务客户的经验，梳理我们 Applied AI 团队在 SDLC 各阶段内部集成 Claude 的一些最佳实践，以加速开发、让流程跑得更快。</p>
+
+  <p>当代码不再是瓶颈，并且构建阶段比传统 SDLC 所能容纳的速度更快时，以下三件事会变成现实：</p>
+
+  <ul>
+    <li><strong>瓶颈转移到了构建阶段左右两侧的环节。</strong>这主要是规划、评审/测试与部署——这些环节仍以人类速度运转。</li>
+    <li><strong>控制手段不再贴合现实，变得难以驾驭。</strong>当代码由人写就时，逐行人工审查是有意义的；可一旦智能体写完了大部分 diff，它就再也跟不上了。</li>
+    <li><strong>治理成本上升。</strong>因为例外情况仍要经由每周或每月才开一次的会议与委员会来流转。</li>
+  </ul>
+
+  <figure class="figure">
+    <div class="fig-inner">
+      <svg viewBox="0 0 680 240" width="100%" role="img" aria-label="构建不再是瓶颈示意图">
+        <!-- 背景 -->
+        <rect x="0" y="0" width="680" height="240" fill="#f0eee6"/>
+        <g font-family="Inter,system-ui,sans-serif">
+          <!-- ===== 上行：Before agents ===== -->
+          <text x="26" y="36" font-size="13.5" font-weight="600" fill="#1f1e1d">Before agents —— 每个阶段以人类速度运行</text>
+          <g text-anchor="middle">
+            <rect x="26" y="48" width="57" height="40" rx="6" fill="#141414"/>
+            <text x="54" y="73" font-size="12" font-weight="600" fill="#ffffff">规划</text>
+            <rect x="89" y="48" width="73" height="40" rx="6" fill="#141414"/>
+            <text x="125" y="73" font-size="12" font-weight="600" fill="#ffffff">设计</text>
+            <rect x="168" y="48" width="277" height="40" rx="6" fill="#d97757"/>
+            <text x="306" y="73" font-size="12" font-weight="600" fill="#ffffff">构建（数周～数月）</text>
+            <rect x="451" y="48" width="73" height="40" rx="6" fill="#141414"/>
+            <text x="487" y="73" font-size="12" font-weight="600" fill="#ffffff">测试</text>
+            <rect x="530" y="48" width="57" height="40" rx="6" fill="#141414"/>
+            <text x="558" y="73" font-size="12" font-weight="600" fill="#ffffff">部署</text>
+            <rect x="593" y="48" width="61" height="40" rx="6" fill="#141414"/>
+            <text x="623" y="73" font-size="12" font-weight="600" fill="#ffffff">维护</text>
+          </g>
+
+          <!-- ===== 下行：After agents ===== -->
+          <text x="26" y="130" font-size="13.5" font-weight="600" fill="#1f1e1d">After agents —— 构建以智能体速度运行</text>
+          <g text-anchor="middle">
+            <rect x="26" y="142" width="55" height="40" rx="6" fill="#141414"/>
+            <text x="54" y="167" font-size="12" font-weight="600" fill="#ffffff">规划</text>
+            <text x="54" y="196" font-size="9" fill="#8a8680">requirements</text>
+            <rect x="88" y="142" width="69" height="40" rx="6" fill="#141414"/>
+            <text x="122" y="167" font-size="12" font-weight="600" fill="#ffffff">设计</text>
+            <text x="122" y="196" font-size="9" fill="#8a8680">review</text>
+            <rect x="163" y="152" width="12" height="20" rx="2" fill="#d97757"/>
+            <rect x="180" y="142" width="69" height="40" rx="6" fill="#141414"/>
+            <text x="214" y="167" font-size="12" font-weight="600" fill="#ffffff">测试</text>
+            <rect x="255" y="142" width="55" height="40" rx="6" fill="#141414"/>
+            <text x="283" y="167" font-size="12" font-weight="600" fill="#ffffff">部署</text>
+            <text x="283" y="196" font-size="9" fill="#8a8680">release</text>
+            <rect x="316" y="142" width="61" height="40" rx="6" fill="#141414"/>
+            <text x="346" y="167" font-size="12" font-weight="600" fill="#ffffff">维护</text>
+            <!-- 回收的周期时间（虚线框） -->
+            <rect x="390" y="142" width="240" height="40" rx="6" fill="none" stroke="#8a8680" stroke-width="1.4" stroke-dasharray="6 5"/>
+            <text x="510" y="167" font-size="11.5" font-weight="600" fill="#57534e">回收的周期时间</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <figcaption>构建不再是约束——它周围的人类速度步骤才是。人类速度的阶段保持原有长度，而构建则缩短到几小时。</figcaption>
+  </figure>
+
+  <p>让我们以安全瓶颈为例。安全团队的规模是按人类产出配置的，因此当智能体让代码产出成倍增加时，要么评审队列不断堆积，要么代码在审查不足的情况下被发布。受监管的组织无法接受任何一种结果，因此其安全与策略检查必须跟上智能体的节奏。</p>
+
+  <p>为了更好地兑现生产力提升并保障智能体 AI 的安全，传统 SDLC 生命周期所需要的变革程度，应与实现阶段已经历的变革相当。</p>
+
+  <nav class="toc" aria-label="目录">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#sec-bottleneck">代码不再是瓶颈</a></li>
+      <li><a href="#sec-plays">打法（Plays）</a></li>
+      <li><a href="#sec-stage1">阶段 1 — 规划（Plan）</a></li>
+      <li><a href="#sec-stage2">阶段 2 — 设计（Design）</a></li>
+      <li><a href="#sec-stage3">阶段 3 — 构建（Build）</a></li>
+      <li><a href="#sec-stage4">阶段 4 — 测试（Test）</a></li>
+      <li><a href="#sec-stage5">阶段 5 — 部署（Deploy）</a></li>
+      <li><a href="#sec-stage6">阶段 6 — 维护（Maintain）</a></li>
+      <li><a href="#sec-closing">结语</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================== 什么是 AI 原生 SDLC ===================== -->
+  <h2 id="sec-whatis">什么是 AI 原生 SDLC？</h2>
+
+  <p>AI 原生 SDLC 是一种被重新构想的流程，它将旧的控制目标与新的执行方式结合在一起。它不再是线性流转，而是变成一个循环，AI 被嵌入到每一个节点。AI 原生 SDLC 倡导后续打法的自动化交接与触发，从而缓解传统 SDLC 各阶段之间手工、笨拙的交接问题。</p>
+
+  <p>你也会听到这种转变被称为智能体化 SDLC（agentic SDLC）、AI SDLC，或简称为智能体化软件开发（agentic software development）——标签不同，但描述的是同一件事。</p>
+
+  <figure class="figure">
+    <div class="fig-inner">
+      <svg viewBox="0 0 680 450" width="100%" role="img" aria-label="传统 SDLC 与 AI 原生 SDLC 对比图">
+        <defs>
+          <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#2b2a27"/>
+          </marker>
+          <marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#d97757"/>
+          </marker>
+        </defs>
+        <!-- 背景 -->
+        <rect x="0" y="0" width="680" height="450" fill="#f0eee6"/>
+        <g font-family="Inter,system-ui,sans-serif">
+          <!-- 顶部标签 -->
+          <text x="232" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#1f1e1d">1 · 随处开始</text>
+          <text x="28" y="114" font-size="15" font-weight="700" fill="#1f1e1d">2</text>
+          <text x="28" y="180" font-size="15" font-weight="700" fill="#1f1e1d">3</text>
+          <text x="28" y="246" font-size="15" font-weight="700" fill="#1f1e1d">4</text>
+          <text x="28" y="312" font-size="15" font-weight="700" fill="#1f1e1d">5</text>
+
+          <!-- ===== 左栏：传统 SDLC（直线） ===== -->
+          <g text-anchor="middle">
+            <rect x="40" y="20" width="205" height="46" rx="9" fill="#141414"/>
+            <text x="142" y="48" font-size="16" font-weight="600" fill="#ffffff">规划</text>
+            <rect x="40" y="86" width="205" height="46" rx="9" fill="#141414"/>
+            <text x="142" y="114" font-size="16" font-weight="600" fill="#ffffff">设计</text>
+            <rect x="40" y="152" width="205" height="46" rx="9" fill="#141414"/>
+            <text x="142" y="180" font-size="16" font-weight="600" fill="#ffffff">构建</text>
+            <rect x="40" y="218" width="205" height="46" rx="9" fill="#141414"/>
+            <text x="142" y="246" font-size="16" font-weight="600" fill="#ffffff">测试</text>
+            <rect x="40" y="284" width="205" height="46" rx="9" fill="#141414"/>
+            <text x="142" y="312" font-size="16" font-weight="600" fill="#ffffff">部署</text>
+            <rect x="40" y="350" width="205" height="46" rx="9" fill="#141414"/>
+            <text x="142" y="378" font-size="16" font-weight="600" fill="#ffffff">维护</text>
+          </g>
+          <!-- 左栏向下箭头 -->
+          <g stroke="#2b2a27" stroke-width="2.2" fill="none">
+            <path d="M 142 68 L 142 84" marker-end="url(#arrow3)"/>
+            <path d="M 142 134 L 142 150" marker-end="url(#arrow3)"/>
+            <path d="M 142 200 L 142 216" marker-end="url(#arrow3)"/>
+            <path d="M 142 266 L 142 282" marker-end="url(#arrow3)"/>
+            <path d="M 142 332 L 142 348" marker-end="url(#arrow3)"/>
+          </g>
+
+          <!-- ===== 右栏：AI 原生 SDLC（循环） ===== -->
+          <!-- 中心圆 -->
+          <circle cx="471" cy="197" r="63" fill="#d97757"/>
+          <path d="M 434 176 L 438.5 190 L 452 194 L 438.5 198 L 434 212 L 429.5 198 L 416 194 L 429.5 190 Z" fill="#ffffff"/>
+          <text x="462" y="203" font-size="20" font-weight="600" fill="#ffffff">Claude</text>
+          <!-- 六个节点（顺时针） -->
+          <g text-anchor="middle">
+            <circle cx="471" cy="67" r="50" fill="#141414"/>
+            <text x="471" y="73" font-size="18" font-weight="600" fill="#ffffff">规划</text>
+            <circle cx="584" cy="132" r="50" fill="#141414"/>
+            <text x="584" y="138" font-size="18" font-weight="600" fill="#ffffff">设计</text>
+            <circle cx="584" cy="262" r="50" fill="#141414"/>
+            <text x="584" y="268" font-size="18" font-weight="600" fill="#ffffff">构建</text>
+            <circle cx="471" cy="327" r="50" fill="#141414"/>
+            <text x="471" y="333" font-size="18" font-weight="600" fill="#ffffff">测试</text>
+            <circle cx="358" cy="262" r="50" fill="#141414"/>
+            <text x="358" y="268" font-size="18" font-weight="600" fill="#ffffff">部署</text>
+            <circle cx="358" cy="132" r="50" fill="#141414"/>
+            <text x="358" y="138" font-size="18" font-weight="600" fill="#ffffff">维护</text>
+          </g>
+          <!-- 顺时针橙色箭头 -->
+          <g stroke="#d97757" stroke-width="3" fill="none">
+            <path d="M 514 92 Q 530 100 540 107" marker-end="url(#arrow4)"/>
+            <path d="M 584 182 L 584 212" marker-end="url(#arrow4)"/>
+            <path d="M 540 287 Q 528 295 514 302" marker-end="url(#arrow4)"/>
+            <path d="M 428 302 Q 415 295 402 287" marker-end="url(#arrow4)"/>
+            <path d="M 358 212 L 358 182" marker-end="url(#arrow4)"/>
+            <path d="M 402 107 Q 415 100 428 92" marker-end="url(#arrow4)"/>
+          </g>
+
+          <!-- 底部说明 -->
+          <g font-size="11" fill="#6e6c66">
+            <text x="42" y="412">传统 —— 直线。一次缓慢的回路返回</text>
+            <text x="42" y="427">就是新一轮发布周期。</text>
+            <text x="412" y="412">AI 原生 —— 循环。以小时而非周计，</text>
+            <text x="412" y="427">人类在循环之上发起、指导与治理。</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <figcaption>左：传统 SDLC 是一条直线，一次缓慢的回路返回就是新一轮发布周期；右：AI 原生 SDLC 是一个循环，以小时而非周计，人类在循环之上发起、指导与治理。</figcaption>
+  </figure>
+
+  <h3 id="sec-shifts">六个阶段的转变</h3>
+  <p>下表展示了传统 SDLC 与由 Claude 支撑的 AI 原生 SDLC 两个极端之间的差异。大多数组织位于这两列之间的某个位置。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>阶段</th>
+          <th>传统 SDLC</th>
+          <th>AI 原生 SDLC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>规划</td>
+          <td>需求由委员会收集，通过工作坊和签字流程提炼，手工撰写。</td>
+          <td>Claude 直接从来源综合痛点，并将其记录在 <code>intent.md</code> 中——人类可读且机器可执行。</td>
+        </tr>
+        <tr>
+          <td>设计</td>
+          <td>规格由分析师撰写，由设计师解析。</td>
+          <td>需求与设计压缩进一个工作会话，由编码为技能的指南引导，并在 git 中版本化。</td>
+        </tr>
+        <tr>
+          <td>构建</td>
+          <td>测试和代码均为手写，文档在主要开发完成后才编写。</td>
+          <td>测试和代码由 AI 生成，机构知识以版本化的机器可读 <code>CLAUDE.md</code> 文件和技能形式维护。</td>
+        </tr>
+        <tr>
+          <td>测试</td>
+          <td>QA 关卡设在阶段边界。</td>
+          <td>持续评测（evals）贯穿实现过程。</td>
+        </tr>
+        <tr>
+          <td>部署</td>
+          <td>人类审查每一行代码；治理发生在审查周期中，往往不一致。</td>
+          <td>多层智能体审查，人工审查保留给受监管和关键代码。治理在 AI 行动时即被强制执行，钩子（hooks）作为审批关卡。</td>
+        </tr>
+        <tr>
+          <td>维护</td>
+          <td>人类盯着生产环境找 bug。</td>
+          <td>智能体监控实时部署。任何被突破的控制带都会被诊断并作为新的 <code>intent.md</code> 写回循环。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>贯穿右列的那根主线，是<strong>已提交的工件（committed artifact）</strong>。每个阶段结束时都会向版本控制写入一个工件——<code class="inline">intent.md</code>、<code class="inline">spec.md</code>、<code class="inline">plan.md</code>、diff 及其测试、带着评审结论的 PR、以及事件记录——下一阶段则从读取它开始。在较早的阶段，<code class="inline">.md</code> 文件是主要的工件形态，因为产品负责人与智能体都能读取并基于同一份文件行动。从构建阶段开始，工件变为代码及其记录。而这条提交链本身就是审计追踪：谁要求了什么、智能体产出了什么、谁做了审批。</p>
+
+  <p>凡是需要判断的决策，人类始终负有责任。在智能体 SDLC 的世界里，人类的注意力会随"必须被评审的工件"一同转移。</p>
+
+  <p class="callout" style="border-left:3px solid var(--orange); border-radius:0 10px 10px 0; background:var(--cream-2); padding:20px 24px;">
+    <strong>每个阶段都提交一个下一阶段可以读取的工件。</strong>意图、规格、计划、diff 与评审结论加在一起，就是审计追踪。
+  </p>
+
+  <!-- ===================== Plays ===================== -->
+  <h2 id="sec-plays">打法（Plays）</h2>
+
+  <p>打法是这本手册的核心，按六个非线性阶段（规划、设计、构建、测试、部署、维护）分组，合在一起覆盖完整的生命周期。</p>
+
+  <p>每个打法都涵盖：</p>
+  <ul>
+    <li>改变了什么；</li>
+    <li>如何开始；</li>
+    <li>具体的实施步骤；</li>
+    <li>治理考量；以及</li>
+    <li>如何衡量它是否奏效。</li>
+  </ul>
+
+  <p>这些步骤是模块化的，组织可以根据自身需求，选择在不同时间优先改造不同阶段。每个打法都会在"前置条件（Prerequisites）"中列出其依赖项，依赖关系图对此有进一步说明。</p>
+
+  <p>一个阶段以提交一个工件结束，而该次提交会触发下一阶段：一份被接受的 <code class="inline">intent.md</code> 触发需求与设计环节，一份被批准的 <code class="inline">spec.md</code> 触发计划模式，一个被合并的 PR 触发流水线，而生产环境中被突破的控制带则会写下下一份 <code class="inline">intent.md</code>——循环就这样继续。</p>
+
+  <p>首先，你手动提示每一步；最终状态是一个循环：每个被接受的工件都会触发下一个关卡。人类的注意力集中在各个关卡上，评审智能体所标记的内容，而不是从零开始启动每个阶段。</p>
+
+  <figure class="figure">
+    <div class="fig-inner">
+      <svg viewBox="0 0 680 544" width="100%" role="img" aria-label="打法依赖关系图">
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#2b2a27"/>
+          </marker>
+        </defs>
+        <!-- 背景 -->
+        <rect x="0" y="0" width="680" height="544" fill="#f9f8f4"/>
+        <!-- 左侧阶段标签 -->
+        <text x="232" y="58" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#1f1e1d">1 · 随处开始</text>
+        <text x="28" y="170" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#1f1e1d">2</text>
+        <text x="28" y="281" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#1f1e1d">3</text>
+        <text x="28" y="392" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#1f1e1d">4</text>
+        <text x="28" y="503" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#1f1e1d">5</text>
+
+        <!-- 第 1 行：橙色卡片（起点，无前置依赖） -->
+        <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+          <rect x="17" y="34" width="119" height="42" rx="10" fill="#d97757"/>
+          <text x="76" y="50" font-size="9.5" font-weight="700" fill="#1f1e1d">规划</text>
+          <text x="76" y="67" font-size="12.5" font-weight="600" fill="#1f1e1d">捕获意图</text>
+
+          <rect x="146" y="34" width="119" height="42" rx="10" fill="#d97757"/>
+          <text x="205" y="50" font-size="9.5" font-weight="700" fill="#1f1e1d">构建</text>
+          <text x="205" y="67" font-size="12.5" font-weight="600" fill="#1f1e1d">CLAUDE.md</text>
+
+          <rect x="276" y="34" width="119" height="42" rx="10" fill="#d97757"/>
+          <text x="335" y="50" font-size="9.5" font-weight="700" fill="#1f1e1d">测试</text>
+          <text x="335" y="67" font-size="12.5" font-weight="600" fill="#1f1e1d">反馈回路</text>
+
+          <rect x="405" y="34" width="119" height="42" rx="10" fill="#d97757"/>
+          <text x="464" y="50" font-size="9.5" font-weight="700" fill="#1f1e1d">部署</text>
+          <text x="464" y="67" font-size="12.5" font-weight="600" fill="#1f1e1d">钩子</text>
+
+          <rect x="534" y="34" width="119" height="42" rx="10" fill="#d97757"/>
+          <text x="593" y="50" font-size="9.5" font-weight="700" fill="#1f1e1d">构建</text>
+          <text x="593" y="67" font-size="12.5" font-weight="600" fill="#1f1e1d">计划模式</text>
+        </g>
+
+        <!-- 第 2 行：黑色卡片 -->
+        <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+          <rect x="111" y="144" width="119" height="43" rx="10" fill="#141414"/>
+          <text x="170" y="160" font-size="9.5" font-weight="700" fill="#ffffff">构建</text>
+          <text x="170" y="177" font-size="12.5" font-weight="600" fill="#ffffff">技能</text>
+
+          <rect x="255" y="144" width="119" height="43" rx="10" fill="#141414"/>
+          <text x="314" y="160" font-size="9.5" font-weight="700" fill="#ffffff">构建</text>
+          <text x="314" y="177" font-size="12.5" font-weight="600" fill="#ffffff">子代理</text>
+
+          <rect x="399" y="144" width="119" height="43" rx="10" fill="#141414"/>
+          <text x="459" y="160" font-size="9.5" font-weight="700" fill="#ffffff">测试</text>
+          <text x="459" y="177" font-size="12.5" font-weight="600" fill="#ffffff">评测</text>
+        </g>
+
+        <!-- 第 3 行：黑色卡片 -->
+        <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+          <rect x="51" y="255" width="144" height="42" rx="10" fill="#141414"/>
+          <text x="123" y="271" font-size="9.5" font-weight="700" fill="#ffffff">设计</text>
+          <text x="123" y="288" font-size="12.5" font-weight="600" fill="#ffffff">需求与设计</text>
+
+          <rect x="399" y="255" width="119" height="42" rx="10" fill="#141414"/>
+          <text x="459" y="271" font-size="9.5" font-weight="700" fill="#ffffff">部署</text>
+          <text x="459" y="288" font-size="12.5" font-weight="600" fill="#ffffff">PR 评审</text>
+        </g>
+
+        <!-- 第 4 行：黑色卡片 -->
+        <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+          <rect x="399" y="366" width="119" height="42" rx="10" fill="#141414"/>
+          <text x="459" y="382" font-size="9.5" font-weight="700" fill="#ffffff">部署</text>
+          <text x="459" y="399" font-size="12.5" font-weight="600" fill="#ffffff">CI/CD</text>
+        </g>
+
+        <!-- 第 5 行：黑色卡片 -->
+        <g text-anchor="middle" font-family="Inter,system-ui,sans-serif">
+          <rect x="387" y="476" width="144" height="42" rx="10" fill="#141414"/>
+          <text x="459" y="492" font-size="9.5" font-weight="700" fill="#ffffff">维护</text>
+          <text x="459" y="509" font-size="12.5" font-weight="600" fill="#ffffff">闭合循环</text>
+        </g>
+
+        <!-- 箭头 -->
+        <g stroke="#2b2a27" stroke-width="1.7" fill="none">
+          <!-- 捕获意图 → 需求与设计（长箭头，贯穿两行） -->
+          <path d="M 76 78 L 76 250" marker-end="url(#arrow2)"/>
+          <!-- CLAUDE.md → 技能 -->
+          <path d="M 200 78 Q 182 112 172 142" marker-end="url(#arrow2)"/>
+          <!-- CLAUDE.md → 子代理 -->
+          <path d="M 215 78 Q 255 112 300 142" marker-end="url(#arrow2)"/>
+          <!-- 反馈回路 → 子代理（虚线） -->
+          <path d="M 335 78 L 328 142" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
+          <!-- 钩子 → 评测 -->
+          <path d="M 470 78 Q 458 112 452 142" marker-end="url(#arrow2)"/>
+          <!-- 计划模式 → 闭合循环（右侧长弧） -->
+          <path d="M 592 80 C 650 200 640 420 522 474" marker-end="url(#arrow2)"/>
+          <!-- 技能 → 需求与设计（虚线） -->
+          <path d="M 158 189 Q 140 222 130 252" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
+          <!-- 评测 → PR 评审 -->
+          <path d="M 459 189 L 459 252" marker-end="url(#arrow2)"/>
+          <!-- PR 评审 → CI/CD -->
+          <path d="M 459 299 L 459 363" marker-end="url(#arrow2)"/>
+          <!-- CI/CD → 闭合循环 -->
+          <path d="M 459 409 L 459 473" marker-end="url(#arrow2)"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption>各打法按阶段列出，箭头表示建议的采用顺序——两者并不相同。从任意一个没有箭头指向它的打法开始（顶部橙色卡片），它无需先做什么；对于其他任何打法，指向它的箭头所代表的，就是应当先于它采用的那些打法。</figcaption>
+  </figure>
+
+  <p>各打法按阶段列出，箭头表示建议的采用顺序——两者并不相同。从任意一个没有前置依赖的打法开始：没有任何箭头指向它，因此它无需先做什么。对于其他任何打法，指向它的箭头所代表的，就是应当先于它采用的那些打法。</p>
+
+  <!-- ===================== 阶段 1 — 规划 ===================== -->
+  <div class="stage-head" id="sec-stage1">
+    <span class="stage-num">STAGE 01</span>
+    <h2>规划（Plan）</h2>
+  </div>
+
+  <p class="stage-lead">想法不再等待有人去把它写下来。意图只被捕获一次——用提出者自己的话，作为一个版本控制的工件，供下一阶段直接操作。</p>
+
+  <h3>捕获为 intent.md</h3>
+  <p>启动软件开发流程的 <code class="inline">intent.md</code> 可以通过不同途径进入：一个人有了想法、一个工单被提交、或者一个事件通过告警浮出水面（见阶段 6：维护）。</p>
+
+  <p>当一个人有了想法时，他会与 Claude 头脑风暴，产出一份 markdown 原型规格（proto-spec）。在传统 SDLC 中，同一个人还必须设法说服产品团队的某个成员，由对方（或与对方一起）把这个想法写下来。</p>
+
+  <p>由 Claude 生成的原型规格是人类可读、受版本控制、且下一阶段可立即消费的。这份原型规格被保存为 <code class="inline">intent.md</code>。</p>
+
+  <p>无论意图是来自事件触发还是来自智能体，以下步骤都适用：产品负责人在 <code class="inline">intent.md</code> 提交之前，对智能体撰写的 <code class="inline">intent.md</code> 进行评审与修正。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>一个想法要经过积压条目、用户故事、故事点和细化会议，才能有人对其采取行动。每次交接所有权都会转移，因此到达工程团队的内容，与提出者的本意已经隔了好几层。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>提出者与 Claude 头脑风暴，并把结果写成 <code class="inline">intent.md</code>——一份用提出者自己的话写成的原型规格。工件包含想要什么、为什么、以及在哪些约束下。重复流程通过技能（skills）编码。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>无。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>为非工程师提供 Claude 访问权限（claude.ai 或 Cowork）；一份约定的 <code class="inline">intent.md</code> 模板；一个共享的、版本控制的意图存放处（intent home），由产品负责人关注。对于单一产品，最简单的存放处是产品仓库中的 <code class="inline">intent/</code> 文件夹。这套配置让工件链紧挨着由它衍生出的代码。只有当意图跨越多个仓库时，单独建一个意图仓库才值得那点开销；在单体仓库中，它只是一个目录。阶段 3：构建的侧边栏会说明这个存放处与已经承担记录的 Jira 或需求工具之间的关系。</p>
+    <p>这套搭建对平台或工程团队而言是一次性任务。需要一名技术人员把"意图存放处"立起来，并决定谁能写入——因为许多贡献者将来自组织各处。</p>
+    <p>仓库就位后，没有 git 经验的贡献者无需直接使用 git。相反，一个通往版本控制系统的连接器（如 GitHub）能让 Claude 代表他们，从 claude.ai 或 Cowork 提交 markdown 文件。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>提出者用自己的话向 Claude 描述问题。提出者可以描述"今天做不到什么"、受该想法影响的是谁、"更好的状态"是什么样，或者哪些不在范围内。无需使用正式语言。</li>
+    <li>头脑风暴，直到想法变得具体。Claude 会像分析师那样提问：范围、用户、约束，以及成功长什么样。</li>
+    <li>让 Claude 用组织的模板把结果写成 <code class="inline">intent.md</code>——该模板可由技术人员编写为技能（skill）并由主管签字确认。它可以覆盖问题、预期结果、受影响的用户与系统、约束，以及待解决问题。</li>
+    <li>提出者修正 Claude 理解错的地方。</li>
+    <li>将 <code class="inline">intent.md</code> 提交到共享存放处。作者与时间戳进入记录，产品负责人从这里接手这个想法。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（intent.md）</div>
+    <pre><code><span class="cm"># Intent: claims status self-service</span>
+Author: J. Ortiz (claims operations). Status: draft.
+
+<span class="cm">## Problem</span>
+Customers phone the contact center to ask where their claim is.
+Handlers spend roughly a third of call time on status-only queries.
+
+<span class="cm">## Proposed outcome</span>
+Customers see claim status, next step and expected date in the portal.
+
+<span class="cm">## Affected users and systems</span>
+Claims handlers, portal team, claims-core API.
+
+<span class="cm">## Constraints</span>
+No new PII in the portal session. Existing authentication only.
+
+<span class="cm">## Open questions</span>
+Do third-party loss adjusters need access too?</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>证据就是那份被提交的 <code class="inline">intent.md</code>，它列出了作者、时间戳与完整的修订历史，记录在意图存放处的 git 历史中。产品负责人予以批准，而"接受或拒绝、从而将意图送入阶段 2：设计"的决策，则作为合并或收尾评审被记录下来。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>从第一次对话到提交 <code class="inline">intent.md</code> 的时间，从意图存放处的 git 历史读取（记录了作者与时间戳）。预期是从数周的引出与细化周期降到几小时。</dd>
+    <dt>滞后指标</dt>
+    <dd>存活率（survival rate），即产品负责人接受进入阶段 2：设计、而非关闭的 <code class="inline">intent.md</code> 文件占比。接受或拒绝的决策记录为工件的合并或关闭的评审。此外，同一变更在首次 <code class="inline">spec.md</code> 提交之后对 <code class="inline">intent.md</code> 所做的修改次数。</dd>
+  </dl>
+
+  <!-- ===================== 阶段 2 — 设计 ===================== -->
+  <div class="stage-head" id="sec-stage2">
+    <span class="stage-num">STAGE 02</span>
+    <h2>设计（Design）</h2>
+  </div>
+
+  <p class="stage-lead">需求与设计压缩进一个会话。策略在规格撰写的同时就被应用，而不是数周后在评审中才发现。</p>
+
+  <h3>需求与设计</h3>
+  <p>经产品负责人批准后，Claude 读取被接受的 <code class="inline">intent.md</code>，产出一份需求与设计规格。这一过程由组织在品牌、安全、合规与 UX 方面的技能所引导。</p>
+
+  <p>产品负责人评审这份规格，但不亲自撰写。这一流程的目标，是产出一份工程团队可以据此规划、并标出值得关注领域的规格。</p>
+
+  <p>前端工作是最清晰的例子。一旦 <code class="inline">intent.md</code> 被接受，产品负责人便基于 <code class="inline">intent.md</code> 在 Claude Design（测试版）中把设计稿（mock）做出来，对稿子迭代，再导出到 Claude Code 去构建。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>需求与设计是不同团队负责的独立阶段。分析师把想法正式化为需求，设计师再把需求解析回设计。这种分离是为了问责，但既慢又有损耗。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>两个阶段在同一个提示会话中完成。Claude 读取 <code class="inline">intent.md</code> 并产出需求与设计规格，受组织技能约束，并标出值得关注的领域。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>一份 <code class="inline">intent.md</code> 文件；品牌、安全、合规与 UX 策略以技能形式编写。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一位有 Claude 访问权限的产品负责人。无需工程技能。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>产品负责人打开一个加载了组织技能、并附上 <code class="inline">intent.md</code> 的会话。</li>
+    <li>提示词指向 <code class="inline">intent.md</code>、点名约束、并要求标出关注点。先手动运行一遍，再将其固化为组织级别的斜杠命令。进而，把"意图存放处中接受 <code class="inline">intent.md</code>"作为触发器——用一个在合并时触发的非交互式任务来运行该环节，加载组织的技能，并将 <code class="inline">spec.md</code> 作为拉取请求（PR）提交（阶段 5：部署中的 CI/CD 打法会涵盖其管道细节）。从那以后，产品负责人的第一次介入就是评审。</li>
+    <li>同一位产品负责人将规格与想法对照评审：规格是否解决了所述问题？<code class="inline">intent.md</code> 中的待解决问题是被回答了，还是被延续了下去？</li>
+    <li>先处理被标出的关注点——它们正是分析师会升级的问题。产品负责人在工程团队看到规格之前，与相应的策略负责人逐一解决。</li>
+    <li>将 <code class="inline">spec.md</code> 与 <code class="inline">intent.md</code> 一同提交。这对文件记录了"被要求了什么"与"决定了什么"。</li>
+    <li>产品负责人决定规格与意图是否进入构建阶段；对于组织归类为更高风险的事项，咨询技术负责人。这个决定总是由人类队友做出——而接受规格，正是启动阶段 3：构建中"计划模式"打法的起点。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（提示词）</div>
+    <pre><code>Read the attached intent.md and produce a requirements and design spec
+for integrating it into our existing codebase. Apply the skills
+available to you so the plan conforms to our brand guidelines,
+security policies and UX standards. Document the spec fully as spec.md,
+ready to hand to the engineering team. Describe clearly any areas of
+concern, especially where you cannot satisfy contradicting policies.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>策略不再是在数周后的评审中才被发现，而是在规格被撰写的同时就被读取并应用。组织的技能作为对规格的约束被施加。规格、生成它的提示词、以及生效中的技能版本，全部被记录在版本控制中。产品负责人签署规格，并将标出的关注点路由给对应的策略负责人。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>同一变更的 <code class="inline">intent.md</code> 提交与 <code class="inline">spec.md</code> 提交之间的时间（两个 git 时间戳），与旧的需求加设计周期对比。</dd>
+    <dt>滞后指标</dt>
+    <dd>构建开始后的需求返工。统计同一变更在首次 <code class="inline">plan.md</code> 提交之后对 <code class="inline">spec.md</code> 的提交次数。Git 日志可以直接给出这个数据。</dd>
+  </dl>
+
+  <!-- ===================== 阶段 3 — 构建 ===================== -->
+  <div class="stage-head" id="sec-stage3">
+    <span class="stage-num">STAGE 03</span>
+    <h2>构建（Build）</h2>
+  </div>
+
+  <p class="stage-lead">没有一份被接受的计划，就不实现任何东西。机构知识变成智能体读取的文件，护栏以代码形式运行，而不是以习惯形式存在。</p>
+
+  <h3>以 Claude Code 计划模式作为默认起点</h3>
+  <p>工程师在计划模式（plan mode）下启动 Claude Code 会话，把阶段 2：设计中那份被批准的 <code class="inline">spec.md</code> 交给 Claude，让它对自己进行"访谈"，并在计划上反复迭代，直到工程师满意为止。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>工程师阅读设计，然后开始写代码。变更将如何进行——具体到哪些文件、哪些测试——留在工程师的脑子里，最多是一句工单评论。没有其他人能评审它。评审者看到的第一件东西就是完成后的 diff，而到那时返工已经很慢了。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>工作从一份书面计划开始，由 Claude 在计划模式下生成（计划模式下它能读取代码库，但不更改任何东西）。工程师在写代码之前修正计划，批准的版本作为 <code class="inline">plan.md</code> 提交，供后续阶段对照检查。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>意图工件（<code class="inline">intent.md</code> 或 <code class="inline">spec.md</code>），如果存在的话；<code class="inline">CLAUDE.md</code> 文件会有所帮助。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>有权访问仓库的 Claude Code。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>工程师在计划模式下与 Claude 启动会话。</li>
+    <li>工程师把 <code class="inline">intent.md</code> 和 <code class="inline">spec.md</code> 交给 Claude，要求一份实施计划，点名会变更的文件、工作的顺序、以及证明它的测试。</li>
+    <li>拷问计划：问它这次变更可能破坏什么、哪一步风险最高、它选择了哪些没有做的备选方案。</li>
+    <li>反复迭代，直到一个从未看过这段对话的工程师，也能仅凭计划独立完成这项变更。</li>
+    <li>把被批准的计划作为 <code class="inline">plan.md</code> 提交。计划加入审计追踪，而 PR 评审打法（阶段 5：部署）会将最终的 diff 与之对照。</li>
+    <li>接受计划，让 Claude 去实现。有了扎实的计划，实现往往一遍就过。</li>
+    <li>当实现偏离计划时，在同一笔提交中更新 <code class="inline">plan.md</code>。可以考虑用一个钩子（hook）来强制两者同步。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（plan.md）</div>
+    <pre><code><span class="cm"># Plan: claims status self-service (from intent.md 2026-06-02)</span>
+
+<span class="cm">## Files that change</span>
+portal/src/claims/StatusPanel.tsx (new), claims-api/routes/status.py,
+claims-api/tests/test_status.py
+
+<span class="cm">## Order of work</span>
+1. Add the status endpoint behind existing auth.
+2. Panel against the endpoint.
+3. Wire into the portal nav.
+
+<span class="cm">## Risks</span>
+The claims-core API rate-limits at 50 rps; the panel must cache.
+
+<span class="cm">## Proof</span>
+test_status.py covers the four claim states; screenshot matches the
+approved mock.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>设计评审发生在任何代码生成之前——此时改变方向还只是编辑一份文档的事。计划模式本身就能强制执行这一点：Claude 在工程师接受计划之前无法编辑文件。计划及其修订版本被记录在案，连同是谁接受了它。常规变更由工程师批准，任何组织归类为更高风险的事项则交给技术负责人或架构师。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>首次实现即合并的变更占比，以及从计划批准到 PR 合并的时间——所需数据在 PR 元数据中。</dd>
+    <dt>滞后指标</dt>
+    <dd>每次变更的返工周期（同样来自 PR 元数据），以及合并后的 diff 与已提交的 <code class="inline">plan.md</code> 仍然相符的频率。</dd>
+  </dl>
+
+  <h3>Claude Code 的自动模式（auto mode）</h3>
+  <p>Claude Code 也可以运行在自动模式下：工程师批准计划后，一旦满意并完成迭代，Claude 就会逐个应用变更，而无需每次编辑都弹出确认。随着后续打法的护栏逐渐成熟（调校好的 <code class="inline">CLAUDE.md</code>、编码策略的技能、阻止危险操作的钩子、以及 Claude 可以运行的测试套件），自动接受（auto-accept）成为常规工作的默认选项：一份紧凑的 <code class="inline">spec.md</code>、小的爆炸半径、以及测试已覆盖的代码。</p>
+
+  <p>现在的转变是：从盯着智能体做编辑、审查它的每一个动作，转向在更长的自主会话之后评审工件。自动接受模式配合工作树（worktrees），还能在个人和团队之间进一步实现并行，并且是让 SDLC 自主运行、以及像阶段 6：维护所描述的那样闭合循环的基础。</p>
+
+  <div class="callout">
+    <span class="callout-tag">侧边栏</span>
+    <h3 style="margin:0 0 .4em;">遗留系统与事实来源（source of truth）</h3>
+    <p style="font-style:italic; color:var(--ink-faint); margin-bottom:12px;">适用于该流程产出的每一个工件。</p>
+    <p>现有的 SDLC 流程很可能已经在追踪工件，只是不在 markdown 文件里。工作项可能在 Jira 中，需求在带有法规追溯能力的工具中，设计在 Figma 中，变更审批走变更委员会。这些系统很难被替换——审计员和监管机构已经接受它们，其他团队也依赖它们——所以 AI 原生 SDLC 必须围绕现有体系来适配。</p>
+    <p>在向 AI 原生 SDLC 转型时，对流程产出的每一个工件，都要指定<strong>一个</strong>系统作为事实来源，其他一切都只持有副本或指向原件的链接。以下配置可以做到单一事实来源，选择因工件而异：</p>
+    <p><strong>以仓库为事实来源。</strong>markdown 工件是权威记录，遗留系统引用提交内的文件。对工程主导的组织来说，这可能是最干净的配置之一——所有记录都在一个工具里，只有一个时间戳权威。</p>
+    <p><strong>以遗留系统为事实来源。</strong>Jira、ServiceNow 或需求工具持有权威记录，markdown 工件只是工作副本。Claude 在会话开始时读取记录，并在产出规格或计划的同一会话中，通过 MCP 连接器把结果写回。</p>
+    <p><strong>以链接为最低标准。</strong>所有工件都注明记录 ID，所有遗留记录都包含 markdown 文件的提交 SHA。链接是从零开始转型 AI 原生 SDLC 的好起点，但要知道这相当于存在两个事实来源。</p>
+    <p>只要两者之间存在链接、或一方被宣布为事实来源，遗留系统和 markdown 优先的系统就可以共存。</p>
+  </div>
+
+  <h3>CLAUDE.md</h3>
+  <p><code class="inline">CLAUDE.md</code> 给 Claude 一个新加入者所需的上文：约定、命令、架构，以及团队最常犯的错误。过去停留在人脑和 wiki 上的知识，变成智能体在每个会话开始时读取的文件，由整个团队维护，每当犯下一个错误就迭代一次。</p>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>无。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一个仓库、安装了 Claude Code、以及一位非常熟悉代码库的工程师。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>在仓库中运行 <code class="inline">/init</code>。Claude 会根据它发现的内容生成一份初始的 <code class="inline">CLAUDE.md</code>。</li>
+    <li>把生成的文件削减到新加入者第一天需要的内容。保留构建、测试和 lint 命令、重要的约定，以及 Claude 总是搞错的事情。</li>
+    <li>把 <code class="inline">CLAUDE.md</code> 提交到仓库根目录的 git 中，让整个团队共享同一版本，且变更像代码一样被评审。</li>
+    <li>这里有一条实用的规则：当 Claude 把同一个错误犯到第二次时，纠正方法就写进 <code class="inline">CLAUDE.md</code>。</li>
+    <li>保持在一页以内——因为 Claude 在会话开始时会读取全部内容，任何过时的东西都在白白占用上下文。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（CLAUDE.md）</div>
+    <pre><code><span class="cm"># Payments service</span>
+
+<span class="cm">## Commands</span>
+- Build: make build
+- Test: make test (unit), make itest (integration, needs docker)
+- Lint: make lint (runs in CI; fix before pushing)
+
+<span class="cm">## Conventions</span>
+- Java 21, Spring Boot 3. No new Lombok.
+- Money is always BigDecimal, never double.
+- Every endpoint needs an integration test in src/itest.
+
+<span class="cm">## Architecture</span>
+- api/ holds REST controllers, core/ holds domain logic,
+  adapters/ talks to external systems.
+- Kafka events are defined in schemas/; never edit generated classes.
+
+<span class="cm">## Things Claude gets wrong</span>
+- Do not bump dependency versions; the platform team owns them.
+- The legacy v1/ package is frozen; changes go in v2/.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p><code class="inline">CLAUDE.md</code> 是受版本控制的，因此智能体遵循的指令是可评审、可审计的。团队约定通过文件应用，对它的修改记录在 git 历史中，代码所有者（code owners）在 PR 评审中批准这些修改。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>Claude 重复本应被 <code class="inline">CLAUDE.md</code> 拦住的错误的频率。对 <code class="inline">CLAUDE.md</code> 的修正或修改应在 git 历史中追踪。</dd>
+    <dt>滞后指标</dt>
+    <dd>团队新成员从加入到达成首个合并 PR 的时间——来自 PR 历史。</dd>
+  </dl>
+
+  <h3>技能（Skills）：机构知识的载体</h3>
+  <p>技能是组织让机构知识可操作化的方式。指令是显式的、受版本控制的、被广泛应用的，并在策略变更时集中更新。经验法则：为必须一致应用的机构知识写技能；不要为属于 <code class="inline">CLAUDE.md</code> 或提示词范畴的组件写技能。</p>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>非必需。有一份 <code class="inline">CLAUDE.md</code> 会有所帮助——它让智能体的工作知识留在仓库里——但技能并不依赖它。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一项有具名负责人、并有书面事实来源的策略。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>挑选一条今天执行得并不一致的知识。可以是一项安全标准、一个 API 设计约定、或一条品牌规则。</li>
+    <li>把它写成技能：一个包含 <code class="inline">SKILL.md</code> 的文件夹，frontmatter 声明它何时触发，正文说明要做什么。由工程师根据策略负责人的事实来源撰写，可借助 Claude 帮助。</li>
+    <li>把技能放在仓库的 <code class="inline">.claude/skills/&lt;name&gt;/</code> 下，让它随代码一起发布；或者通过插件在组织范围内分发。</li>
+    <li>测试技能确实会触发。用不同方式让 Claude 做相关任务，并确认技能每次都加载。</li>
+    <li>当策略变化时，修改技能并由策略负责人签核该变更。</li>
+    <li>工程师在下一个会话中自动获得新版本。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（.claude/skills/secure-api-review/SKILL.md）</div>
+    <pre><code>---
+name: secure-api-review
+description: Apply the API security standard. Use whenever creating or
+  modifying an external-facing endpoint, reviewing API code, or
+  generating an OpenAPI spec.
+---
+<span class="cm"># Secure API review</span>
+
+When you create or change an API endpoint:
+1. Authentication: every endpoint requires the gateway JWT;
+   no anonymous routes outside /health.
+2. Input validation: validate request bodies against the OpenAPI
+   schema and reject unknown fields.
+3. Audit: every state-changing endpoint emits an audit event with
+   actor, action, entity and timestamp.
+4. Data classification: fields tagged pii in the schema must never
+   appear in logs or error messages.
+
+Run scripts/check-endpoints.sh and include its output in your summary.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>技能是一种控制手段，虽然是建议性的。它让 Claude 在写代码时更可能应用策略，但没有任何机制强制某个会话遵守。必须始终成立（always hold）的策略，需要在技能背后放一个确定性的东西——比如一个阻止该动作的钩子，或一道在 PR 时重新检查策略的评审环节。技能让违规变得罕见，钩子让违规几乎不可能。技能调用被记录在会话追踪中，策略负责人像评审代码一样评审技能变更。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>从策略负责人批准一项策略变更，到更新后的技能合并——取自技能文件夹上的 PR。</dd>
+    <dt>滞后指标</dt>
+    <dd>引用该策略的 PR 评审发现。一旦技能在写代码时就在应用策略，这类发现应当趋近于零。如果发现没有趋近于零，要么是技能没有触发，要么是它的文本已经偏离了官方策略。</dd>
+  </dl>
+
+  <h3>钩子（Hooks）：构建期的护栏</h3>
+  <p>技能是建议性的控制，钩子则是它背后确定性的那一层。Claude 的大多数动作发生在实现期间的文件编辑和 shell 命令上，因此构建阶段是钩子触发最频繁的地方。</p>
+
+  <p>构建期钩子可以：</p>
+  <ul>
+    <li>阻止对受保护路径的编辑，例如生成的类或冻结的包；</li>
+    <li>在文件编辑后运行格式化器和 linter，让偏差永远不会累积；</li>
+    <li>把凭据挡在 diff 之外。</li>
+  </ul>
+
+  <p>为任何"必须无例外成立"的策略背后的技能提供支撑。钩子在每个匹配的动作上运行，所以构建期钩子应当快速，并限定在发生变更的文件上。更重的检查（比如完整的测试套件）属于提交或 PR 环节。</p>
+
+  <p>要求人类批准的那种钩子，归属于阶段 5：部署中的关卡——因为构建期弹出的审批提示，会把一个人重新放回所有并行会话的关键路径上。</p>
+
+  <h3>并行会话与子代理（Parallel sessions and subagents）</h3>
+  <p>一位工程师可以同时驱动多条工作流。</p>
+
+  <p><strong>并行会话</strong>是另一个完整的 Claude Code 实例，在自己独立的 git 工作树中处理一项独立任务。每个独立会话对其他会话一无所知，指挥它们的工程师是唯一的交集。</p>
+
+  <p><strong>子代理（subagent）</strong>在单个会话内运行，作为一个有独立上下文窗口和工具限制的受约束助手，适合那些在多个任务中反复出现的工作，比如验证应用按预期运行。</p>
+
+  <p>并行会话提高了工程师同时在途的任务数量，而子代理让每个会话专注于自己的任务。工程师的工作是指挥和评审所有这一切。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>一位工程师一次处理一个任务，并把一天或一周中可观的时间花在构建、测试和评审上。等待期间切换任务虽然可能，但上下文切换太累人，很少有人愿意这么做。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>一位工程师同时运行多个 Claude 会话，每个会话在自己的工作树中处理自己的任务。重复的工作变成拥有独立上下文和工具限制的子代理。工程师的工作转向编排，并最终转向构建和监控循环。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p><code class="inline">CLAUDE.md</code>——因为所有会话都会读取它。阶段 4：测试中的反馈回路在这里也有帮助，因为当会话可以自行验证工作时，就不太需要工程师的监督。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一个 git 仓库——因为隔离来自工作树；以及经过调校的权限设置，让会话不会在组织视为安全的命令上等待审批提示。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>工程师利用计划模式打法的计划（阶段 3：构建），把工作拆成触碰不同文件的任务，以看清哪些工作彼此独立。共享文件的任务在单个会话中一个接一个地运行。</li>
+    <li>每个并行任务都有自己的工作树，例如在一个终端运行 <code class="inline">claude --worktree feature-auth</code>，在另一个终端运行 <code class="inline">claude --worktree fix-rate-limit</code>。工作树是在自己分支上的独立签出，能防止会话在文件上冲突。</li>
+    <li>两到三个会话是一个合理的起点。实际的上限是一个人能妥善评审多少条工作流，所以只有在评审跟得上的时候才增加会话。</li>
+    <li>把重复的工作变成子代理——定义在 <code class="inline">.claude/agents/</code> 下的 markdown 文件中，每个都有名字、何时使用的描述、以及可以触碰的工具。例子包括：代码精简器（在主智能体完成后剥离不必要的复杂度）、验证器（运行应用并检查行为）、研究员（探索代码库并回报，而不淹没主上下文）。把定义提交到 git，让整个团队共享。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（.claude/agents/verifier.md）</div>
+    <pre><code>---
+name: verifier
+description: Runs the app and checks the change works before the session
+  reports done
+tools: Bash, Read
+---
+Start the app with make run. Exercise the changed behavior and the two
+nearest neighboring flows. Report what you ran, what you saw, and any
+behavior that does not match plan.md. Do not fix anything; report only.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>更多的会话意味着更多的产出，所以控制必须来自仓库中的配置。那里的钩子和权限设置适用于所有会话，而会话做了什么，会被记录并归因于运行它的工程师。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>在评审质量不下降的前提下，每位工程师的并发会话数（从 OpenTelemetry 导出统计），以及一天中用于指挥而非等待的时间占比。</dd>
+    <dt>滞后指标</dt>
+    <dd>每位工程师每周合并的变更数，与 PR 历史确定的返工率一起解读。</dd>
+  </dl>
+
+  <!-- ===================== 阶段 4 — 测试 ===================== -->
+  <div class="stage-head" id="sec-stage4">
+    <span class="stage-num">STAGE 04</span>
+    <h2>测试（Test）</h2>
+  </div>
+
+  <p class="stage-lead">每个会话在人类看到结果之前先检查自己的工作，而引导智能体的配置，会像它所产出的代码一样被回归测试。</p>
+
+  <h3>给 Claude 一个反馈回路</h3>
+  <p>始终给 Claude 一种验证自己工作的方式——无论是测试、构建，还是截图对比。一个会话在工程师看到问题之前，先检查自己的工作并修正自己的错误。</p>
+
+  <p>反馈回路不应与验证器子代理（阶段 3：构建）混淆。反馈回路贯穿整个任务，运行次数与工作量一样多。而验证器子代理只是在会话认为工作完成时，用一个全新的上下文窗口打包最终检查的一种方式——这样，结论就不会被产出代码时的那些假设所染色。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>代码能工作的信号来得很晚：CI 要几分钟，测试员要几天，生产环境要几周。当智能体产出代码时，迟到的信号意味着必须有人检查它的全部产出——而这个人就成了瓶颈。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>会话被赋予一种在有人看到之前检查自己工作的方式：跑测试、跑构建、截图。Claude 迭代直到检查通过，因此到达工程师手中的内容已经通过了检查。搭建这个回路是运行会话的工程师的职责，下面的步骤就是为他们写的。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>无。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一套测试套件和一个构建，各自用一条命令在本地运行。对于 UI 工作，让 Claude 能看到结果的方式至关重要——要么是浏览器工具，要么是通过 MCP 接入的截图工具。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>如果今天检查工作需要一串命令和一些环境知识，把它封装成单一目标，例如 <code class="inline">make test</code> 或 <code class="inline">npm test</code>，失败时以非零退出码结束。</li>
+    <li>在 <code class="inline">CLAUDE.md</code> 的 Commands 部分，列出每条命令及其健康输出的示例。</li>
+    <li>设定一个目标并让它可量化，这样 Claude 无需问你就能检查工作。例如："test_status.py 中的所有测试通过""截图与附上的设计稿一致""端点返回 200 并带新字段"。</li>
+    <li>对于 bug 修复，先写失败的测试。让 Claude 把 bug 复现成一个测试，运行它，并确认它因你预期的原因失败。提交该测试。然后才让 Claude 在不修改测试的情况下让它通过——最后一步的测试文件钩子强制这一限制。一份修复前就存在、且智能体无法改写的测试，就是 bug 已被消除的证据。</li>
+    <li>对于 UI 工作，用视觉检查闭合回路。给 Claude 一个浏览器或截图工具，给它设计稿，让它迭代：实现、截图、对比、调整。两三轮是正常的，结果应当每轮都有改进。</li>
+    <li>把验证变成"完成"定义的一部分。指令放在 <code class="inline">CLAUDE.md</code> 中：在报告任务完成前运行测试，并展示输出。</li>
+    <li>最后，回路本身也需要保护——因为修复代码的智能体绝不能削弱对那段代码的检查。一个在修复任务期间阻止编辑测试文件的钩子可以做到这一点。替代方案是在评审中检查 diff，拒绝任何触碰测试的变更。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（CLAUDE.md 中的验证块）</div>
+    <pre><code><span class="cm">## Verifying your work</span>
+
+- Build: make build (must finish with "Build succeeded")
+- Test: make test (all green; never skip or delete a failing test)
+- Lint: make lint (zero warnings)
+
+Run all three before reporting any task complete, and paste the output.
+If a test fails, fix the code, not the test.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <dl class="kv">
+    <dt>强制执行什么</dt>
+    <dd>任务被报告为完成前的验证，以及在修复期间阻止智能体编辑测试文件的限制——在组织希望得到保证的地方，两者都通过钩子实现。</dd>
+    <dt>证据是什么</dt>
+    <dd><code class="inline">make test</code> 的字面输出、构建日志、或 Claude 运行并粘贴的截图对比——证据来自工具链本身。</dd>
+    <dt>记录在哪里</dt>
+    <dd>在会话记录中——OpenTelemetry 导出会把它转发到组织的可观测性栈——以及 PR 的检查运行中，评审者和之后的任何审计员都能看到。</dd>
+    <dt>谁来批准</dt>
+    <dd>评审 PR 的代码所有者——因为机械性证据已经附上，他们可以专注于意图和风险。</dd>
+  </dl>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>智能体写就的变更首次通过 CI 的成功率——CI 系统已经支持这个指标。</dd>
+    <dt>滞后指标</dt>
+    <dd>每个 PR 的评审时间（来自 PR 元数据）——一旦测试接住了原本由评审者发现的那些问题，评审时间应当下降；以及来自事件跟踪器的变更失败率。</dd>
+  </dl>
+
+  <h3>CI 中的持续评测（Continuous evals）</h3>
+  <p>评测（evals）是阶段门禁式 QA 在 AI 原生世界的等价物。在实践中，它意味着一个每当智能体配置变化时运行的套件：当换入新模型或重写提示词时，评测套件会说明智能体是否仍以同样的标准完成工作。</p>
+
+  <p>评测应当被视为一个活的套件。随着模型改进，曾经能区分优劣的用例不再有效，必须从持续监控中补充新的用例。</p>
+
+  <p>视用例而定，有些团队可能更愿意按固定节奏离线运行这些评测，而不是每次变更都跑。下面的步骤针对的是持续评测。</p>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p><code class="inline">CLAUDE.md</code> 和反馈回路（阶段 4：测试）。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>能非交互式运行 Claude Code 的 CI，以及一个带预算的 API key 用于评测运行。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>平台工程师从近期工作中收集 20 到 50 个真实任务及其预期/可接受的结果。</li>
+    <li>把每个任务写成一条评测：即提示词加上定义"可接受"的检查（测试通过、lint 干净、行为不变、策略被遵守）。</li>
+    <li>套件在 CI 中按计划、并在 <code class="inline">CLAUDE.md</code>、技能或钩子发生任何变更时非交互式运行——因为正是这些配置在引导智能体，它们理应得到代码所享有的回归测试。</li>
+    <li>用结果作为配置变更的门禁。降低通过率的技能变更，在合并前会被评审。</li>
+    <li>每起生产事件都获得一条评测，由拥有该事件的团队编写，并作为回归测试留在套件中。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（.github/workflows/agent-evals.yml）</div>
+    <pre><code>name: Agent evals
+on:
+  pull_request:
+    paths: ['CLAUDE.md', '.claude/**']
+  schedule:
+    - cron: '0 2 * * *'
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Run eval suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          for eval in evals/*.json; do
+            claude -p "$(jq -r '.prompt' $eval)" \
+              --allowedTools "Read,Edit,Bash(make test)" \
+              --output-format json > result.json
+            ./evals/check.sh "$eval" result.json
+          done</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>评测给 QA 一个跟得上智能体产出的关卡。通过率阈值作为合并检查被强制执行，运行被记录以便随时间对比结果，拥有配置变更的团队批准该变更。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>评测通过率随时间的变化（套件每次运行都会报告），以及一起生产事件变成永久评测所需的时间。</dd>
+    <dt>滞后指标</dt>
+    <dd>在 CI 中抓到的回归，对比在生产中发现的回归——来自事件跟踪器。</dd>
+  </dl>
+
+  <!-- ===================== 阶段 5 — 部署 ===================== -->
+  <div class="stage-head" id="sec-stage5">
+    <span class="stage-num">STAGE 05</span>
+    <h2>部署（Deploy）</h2>
+  </div>
+
+  <p class="stage-lead">评审双向进行，治理在智能体行动时即被强制执行。智能体做到生产关卡之前的一切，关卡之后什么都不做。</p>
+
+  <h3>AI 进入 PR 评审循环</h3>
+  <p>Claude 既给出评审，也接受评审。它按照组织的策略评审进来的 PR，并回应自己 PR 上的评审意见。这让工程师能在评审中专注于行为——归结起来就是判断意图和风险。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>评审容量按人类产出规划。一个 PR 要等评审者读完整个 diff，评审质量随评审者的负载波动，作者一边追赶进度，积压一边增长。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>所有 PR 都得到同一组评审环节，发现按严重程度排序。人类注意力上移一层：这次变更是否符合计划的意图、风险是否可接受。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>来自阶段 3：构建的更新版 <code class="inline">CLAUDE.md</code>；如果评审环节强制执行书面策略，则需要技能；已定义的子代理。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一个安装了 Claude 集成的仓库——要么是管理员启用的托管式 Code Review（研究预览版）服务，要么是在你自己 CI 中运行的 claude-code-action；在需要时，模型调用可通过 AWS Bedrock、Google Vertex 或 Microsoft Foundry（CI/CD 打法涵盖部署选项）。要求代码所有者批准的分支保护策略同样值得配置。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>托管的 Code Review 服务是最快的起点。管理员启用它并选择仓库。当需要控制流水线、或希望 API 调用走自己的云协议时，就在自己的 CI 中用 claude-code-action 运行评审（CI/CD 打法涵盖那部分管道）。</li>
+    <li>技术负责人把评审策略写成仓库根目录的 <code class="inline">REVIEW.md</code>，分为组织关心的几个环节：bug 与逻辑错误；安全与漏洞；对照规格（来自需求打法的 <code class="inline">spec.md</code>）、实施计划（来自计划模式打法的 <code class="inline">plan.md</code>）和设计原则的合规性。<code class="inline">REVIEW.md</code> 还定义了"重要（Important）"与"琐碎（Nit）"的界限，以及哪些内容应该跳过。</li>
+    <li>技术负责人设定人工阈值。评审发现本身不批准也不阻止 PR，分支保护仍要求代码所有者批准。想用发现来门禁合并的平台工程师，可以读取检查运行以机器可读计数发布的严重度汇总。</li>
+    <li>当评审者或作者在评审意见上 @claude 时，Claude 处理该意见并推送修复。PR 线程同时记录请求和变更。这个修复循环通过 claude-code-action 运行。在托管服务中，评论 <code class="inline">@claude review</code> 会请求一次全新评审。对于 Claude 自己开的 PR，更进一步——让 Claude 看护 PR 直到合并。团队会把循环封装进一个自定义斜杠命令，扫过 PR 上未解决的评审意见和失败的检查，处理并推送修复，直到 PR 变绿、只等代码所有者批准。</li>
+    <li>评审发现反馈回 <code class="inline">CLAUDE.md</code>。当评审第二次标记同一个错误时，纠正就作为该次评审的一部分写进 <code class="inline">CLAUDE.md</code>；由于评审会读取 <code class="inline">CLAUDE.md</code>，从下一个 PR 起这个错误就会被抓住。评审还会标记变更何时让 <code class="inline">CLAUDE.md</code> 过时了。</li>
+    <li>每月一次，技术负责人通过给发现评级来调校这套设置，让评审者不断改进，并在 <code class="inline">REVIEW.md</code> 中限制琐碎意见的数量。生成的路径和 CI 已强制的内容被排除在外。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（REVIEW.md）</div>
+    <pre><code><span class="cm"># Review instructions</span>
+
+<span class="cm">## Passes</span>
+Run three passes and tag each finding with its pass:
+- Bugs: logic errors, broken edge cases, subtle regressions
+- Security: injection risks, authentication gaps, PII in logs
+- Compliance: the change matches spec.md, plan.md and our design principles
+
+<span class="cm">## What Important means here</span>
+Reserve Important for findings that would break behavior, leak data
+or breach a policy. Style and naming are nits.
+
+<span class="cm">## Cap the nits</span>
+Report at most five nits per review; summarize the rest as a count.
+
+<span class="cm">## Do not report</span>
+Generated files under src/gen/ and anything CI already enforces.</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>职责分离被保留下来，因为写代码的智能体没有办法批准它。<code class="inline">REVIEW.md</code> 中的评审策略应用于所有 PR，发现、修复、评级和批准都记录在 PR 历史中——PR 就是审计记录。批准来自分支保护下的人类，依据这些发现做出。</p>
+
+  <p>关于这些控制在生产规模下如何组合，参见 Anthropic 的<a class="inline" href="#">保障 AI 原生 SDLC 安全</a>一文。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>首次评审的时间——应当降到分钟级；以及无需人类触碰分支就解决的评审意见占比（数据直接存在 git 上）。</dd>
+    <dt>滞后指标</dt>
+    <dd>合并前抓到的缺陷和漏洞，对比泄漏到生产环境的部分——来自 PR 历史和事件跟踪器。</dd>
+  </dl>
+
+  <h3>钩子（Hooks）：作为审批关卡</h3>
+  <p>构建阶段把钩子用作护栏，允许或阻止动作而不涉及人类（阶段 3：构建）。钩子也可以<strong>询问</strong>——暂停动作直到某个特定的人批准——这正是发布门禁所需要的。</p>
+
+  <p>这个打法放在阶段 5：部署，因为发布关卡是最清晰的用例，但钩子并不限于部署：它们运行在 Claude 行动的任何地方。例如，钩子可以在阶段 3：构建期间阻止在没有变更工单的情况下编辑迁移文件和基础设施，并在阶段 4：测试中阻止智能体在修复任务中编辑测试文件。</p>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>无。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一份书面清单，列出变更流程所需的所有审批。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>工程领导层与变更管理、合规部门一起，列出必须保留的人工审批关卡：例如变更管理签核、发布授权、以及受保护路径的编辑。</li>
+    <li>平台工程师把每个关卡表达为一个钩子：一个在 Claude 行动前运行的脚本，可以允许（allow）、询问（ask）或阻止（block）。</li>
+    <li>团队钩子放在 git 中的 <code class="inline">.claude/settings.json</code> 里；不可协商的钩子放在平台或 IT 管理员拥有的托管设置（managed settings）中——单个工程师无法关闭它们。</li>
+    <li>阻止应当自我解释。当钩子拦下一个动作时，原因和审批路径要出现在 Claude 的输出中。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（.claude/settings.json）</div>
+    <pre><code>{
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            { "type": "command",
+              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/production-gate.sh" }
+          ]
+        }
+      ]
+    }
+}</code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-label">以及关卡本身（.claude/hooks/production-gate.sh）</div>
+    <pre><code><span class="cm">#!/bin/bash</span>
+<span class="cm"># Production deploys require a named release authorization</span>
+cmd=$(jq -r '.tool_input.command' &lt; /dev/stdin)
+if [[ "$cmd" == *"deploy"* &amp;&amp; "$cmd" == *"production"* ]]; then
+   if [ -z "$RELEASE_APPROVAL" ]; then
+     echo "Production deploys need a release authorization." &gt;&amp;2
+     exit 2 <span class="cm"># exit 2 blocks the action; the message goes to Claude</span>
+   fi
+fi
+exit 0</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>钩子就是审批关卡。关卡条件每次都强制执行，对每个人都一样。允许和阻止的决策连同时间戳一起被记录。关卡还定义了什么是"批准"——是一张已批准的变更工单，还是发布经理的签核。</p>
+
+  <h3>实战示例：受监管企业的托管设置</h3>
+  <p style="font-style:italic; color:var(--ink-faint);">由平台团队通过 MDM 或管理控制台部署；工程师无法编辑或覆盖其中任何一项。</p>
+
+  <div class="code-block">
+    <div class="code-label">托管设置（managed settings）</div>
+    <pre><code>{ "permissions": { "deny": [ "Read(.env*)", "Read(./secrets/**)", "WebFetch", "Bash(curl *)", "Bash(wget *)" ], "allow": [ "Bash(git *)", "Bash(make build)", "Bash(make test)", "Bash(make lint)" ], "disableBypassPermissionsMode": "disable" }, "allowManagedPermissionRulesOnly": true, "sandbox": { "enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false, "network": { "allowedDomains": ["git.internal.example.com", "registry.npmjs.org"] }, "credentials": { "files": [ { "path": "~/.ssh", "mode": "deny" }, { "path": "~/.aws/credentials", "mode": "deny" } ], "envVars": [ { "name": "GITHUB_TOKEN", "mode": "deny" } ] } }, "allowManagedHooksOnly": true, "disableSideloadFlags": true, "allowManagedMcpServersOnly": true, "strictKnownMarketplaces": [ { "source": "github", "repo": "example-corp/approved-plugins" } ], "requiredMinimumVersion": "2.1.193" }</code></pre>
+  </div>
+
+  <h4>每一行买到了什么，用控制的语言来说</h4>
+  <p><code class="inline">permissions.deny</code> 把秘密挡在智能体的上下文之外，并阻止通过工具的任意网络外连；<code class="inline">permissions.allow</code> 预先批准安全的内环，让拒绝清单不至于变成提示疲劳。</p>
+  <p><code class="inline">disableBypassPermissionsMode</code> 加上 <code class="inline">allowManagedPermissionRulesOnly</code>，意味着没有任何工程师、项目文件或命令行标志能放宽这些规则。</p>
+  <p><code class="inline">sandbox</code> 弥合了权限无法覆盖的缺口。对 WebFetch 的工具级拒绝并不能阻止 shell 命令触达网络；操作系统级的域名白名单则直接阻断出站流量。</p>
+  <p><code class="inline">failIfUnavailable</code> 和 <code class="inline">allowUnsandboxedCommands</code> 让沙箱成为一个关卡：当沙箱无法初始化时 Claude Code 拒绝启动，而在沙箱内失败的命令不能在沙箱外重试。</p>
+  <p><code class="inline">credentials</code> 弥合了拒绝规则留下的缺口。<code class="inline">permissions.deny</code> 管辖 Claude 的文件工具，但默认情况下沙箱内的 shell 命令仍可能读取 <code class="inline">~/.ssh</code> 或 <code class="inline">~/.aws/credentials</code>；这个块拒绝这些读取，并从每条沙箱命令的环境中剥离指定的秘密。</p>
+  <p><code class="inline">allowManagedHooksOnly</code> 意味着本打法中的审批关卡是唯一运行的钩子；本地任何东西都不能添加或替换它们。</p>
+  <p><code class="inline">disableSideloadFlags</code> 和 <code class="inline">strictKnownMarketplaces</code> 意味着工程师机器上的每一个技能、智能体、钩子和 MCP 服务器，都来自组织批准的插件市场，而不是来自某个家目录。</p>
+  <p><code class="inline">allowManagedMcpServersOnly</code> 把智能体的工具面变成一个由平台团队拥有的白名单。</p>
+  <p><code class="inline">requiredMinimumVersion</code> 拒绝在低于批准版本的任何版本上启动，从而让控制由组织实际评估过的构建来强制执行。</p>
+
+  <p>请把上面视为一个可裁剪的起点，而非照抄的建议。每一次拒绝都在与能力做交换，正确的平衡取决于仓库的数据分级。设置参考文档说明了每一个键，包括仅托管可用的键：<a class="inline" href="#">code.claude.com/docs/en/settings</a></p>
+
+  <h3>如何衡量（针对钩子本身）</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>在每个审批关卡上等待的时间。每次钩子决策都带时间戳和允许/阻止结论写入 OpenTelemetry 导出，因此每个关卡的等待时间都是可见的。</dd>
+    <dt>滞后指标</dt>
+    <dd>钩子部署前后，关卡违规泄漏到生产环境的数量——来自事件跟踪器。</dd>
+  </dl>
+
+  <h3>CI/CD 集成与部署</h3>
+  <p>在 CI/CD 流水线内部非交互式地运行 Claude Code，对执行做沙箱化让长时运行的智能体安全运转，通过 MCP 集成暴露部署能力，并在智能体需要回滚之前就演练好回滚路径。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>流水线运行确定性脚本，任何需要判断的事情都要等人类：比如对不稳定测试做分类、写变更日志、或弄清构建为何失败。部署和回滚是人在压力下照着走的运行手册。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>Claude 在流水线内部非交互式地运行，处理需要判断的步骤，运行在带受限凭据的沙箱中。部署工具通过 MCP 暴露给智能体，因此编写并测试了变更的工作流，也能在组织按环境定义的关卡内发布它、回滚它。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>PR 评审循环中的 Claude，以及作为审批关卡的钩子——因为关卡必须先存在，自动化才能加速任何东西穿过它们。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一个安装了 claude-code-action 的 CI 平台，或任何能调用 <code class="inline">claude -p</code> 的运行器；通过 API、或（当流量必须留在组织云协议内时）Bedrock、Foundry 或 Vertex 的模型访问；部署目标的 MCP 服务器；一个不带常驻生产凭据的智能体任务沙箱配置。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>平台工程师从只读的判断步骤开始。在流水线任务中使用 <code class="inline">claude -p</code> 对失败的构建做分类、总结不稳定测试、或起草变更日志。</li>
+    <li>在既有关卡之后添加写入步骤，用于修复 lint、更新生成的文档、或通过 @claude 提及回应评审意见等工作。智能体写的任何东西都以 PR 形式到达分支保护，智能体没有直接推送到 main 的路径。</li>
+    <li>执行被沙箱化。智能体任务在带网络策略的容器中运行，使用短期作用域令牌，默认不持有生产凭据。</li>
+    <li>通过 MCP 暴露部署。部署、状态和回滚变成按环境限定作用域的工具，因此智能体的部署能力是一个白名单，而不是一个带凭据的 shell 脚本。</li>
+    <li>按环境分级自治。在开发环境中，智能体自由部署。在生产环境中，智能体准备发布、发布经理授权它，钩子强制执行生产关卡。预发布（staging）介于两者之间。</li>
+    <li>回滚应当是流水线中演练最多的路径：一条智能体可以运行、并在预发布中定期演练的单命令。阶段 6：维护中的"闭合循环"打法会在控制带被突破时调用这条回滚，所以它必须事先被证明可用。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（流水线步骤）</div>
+    <pre><code>- name: Triage failed build
+  if: failure()
+  run: >
+    claude -p "Read the build log at out/build.log. Identify the most
+    likely cause, say whether the failure looks flaky or real, and write a
+    three-line summary for the PR thread." >> triage.md</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>治理原则是：智能体可以行动到生产关卡为止，但不能穿过它。下面的控制强制执行这一原则。</p>
+  <ul>
+    <li><strong>分支保护</strong>把智能体写的任何东西都变成 PR，没有直达 main 的路径。</li>
+    <li><strong>生产部署钩子</strong>阻止发布，直到具名发布经理授权。每次非交互式运行都以智能体自己的身份行动，因此流水线日志能把智能体做的与触发它的工程师做的区分开。</li>
+    <li><strong>按环境的权限分级</strong>设定智能体在通向关卡的途中可以做多少。</li>
+  </ul>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>无需呼叫人类就完成分类的流水线故障占比——来自 CI/CD 流水线日志。</dd>
+    <dt>滞后指标</dt>
+    <dd>DevOps 研究与评估（DORA）指标——CI 系统和部署工具已经输出这些指标。</dd>
+  </dl>
+
+  <!-- ===================== 阶段 6 — 维护 ===================== -->
+  <div class="stage-head" id="sec-stage6">
+    <span class="stage-num">STAGE 06</span>
+    <h2>维护（Maintain）</h2>
+  </div>
+
+  <p class="stage-lead">循环闭合了。一个触发器在调用路径上没有人类的情况下唤起 Claude，而它发现的内容以 <code class="inline">intent.md</code> 的形式重新进入流水线。</p>
+
+  <h3>维护与闭合循环</h3>
+  <p>到目前为止，我们讨论的是如何把 Claude 加入 SDLC 流程的每个阶段——每个阶段都需要人类启动最初的步骤。而这个阶段，则把焦点转向让 Claude 自主运行，以闭合这个循环。</p>
+
+  <p>例如，一个持续运行的监控智能体，可以在一个 bug 工单被提交之后创建 <code class="inline">intent.md</code>，并流经需求、计划、构建、测试和评审各阶段。阶段 6：维护以无人值守（headless）方式运行，阶段之间设有一个独立的信心关卡——一次确定性检查或一个对抗性评审智能体——决定前一阶段的产出是继续流转，还是升级给人类。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>维护是一个被动阶段。所有工单或事件都等待某人采取行动并重启流程。凌晨 3 点的告警可能被错过，工单可能在积压中搁置到有人接手，而复盘行动可能根本到不了代码库——如果有另一场火先烧起来的话。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>一个触发器——控制带被突破、一个工单、一条频道消息或一个计划——在路径上没有人类的情况下唤起 Claude。Claude 做诊断，只通过受关卡约束的路径行动，并把它发现的内容写成 <code class="inline">intent.md</code>，然后像任何其他内容一样流经上述各阶段。人们分类和评审那些工作，而不再需要启动它。</p>
+    </div>
+  </div>
+
+  <h3>闭合循环</h3>
+  <p>一个确定性脚本监视生产环境，并在控制带被突破时唤起 Claude。对控制带突破的监控是这个模式在循环自主运行时的一个有用示例，而本阶段末尾的 Claude Tag（公开测试版）部分，则覆盖通过不同渠道到达的工作。</p>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p><code class="inline">intent.md</code>——它给循环一个结构化的输出来重启。加速的 Claude PR 评审、作为行动边界的钩子、以及一条 CI/CD 回滚路径（最高自治等级会调用它）。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>一个检测脚本可查询的指标存储（Prometheus、CI 系统的 API 或等价物）、仓库的读取权限、一种在 CI 中非交互式运行 Claude Code 的方式，或用于接收 webhook 服务的 Agent SDK。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>服务负责人或平台工程师挑选一个具有稳定滚动基线的指标，例如 CI 测试失败率、部署后 5xx 率或 PR 周期时间。</li>
+    <li>他们编写检测脚本：通常是滚动窗口上的均值和标准差，配以规则（Western Electric 或类似），让控制带既能抓住缓慢漂移，也能抓住尖峰。脚本受版本控制、经过单元测试，检测完全保持确定性——不涉及任何模型。</li>
+    <li>响应分级定义在受版本控制的配置中（见下方 <code class="inline">bands.yaml</code>）。在 1σ 时脚本只记录日志；在 2σ 时它只读地唤起 Claude 做诊断；在 3σ 时 Claude 可以行动——但只能通过开一个进入评审关卡的 PR、或触发一个预先批准的运行手册。</li>
+    <li>触发器层可以是 GitHub 或 GitLab 中的计划工作流、现有监控栈的 webhook、或网络内的 Cron Job。Claude 无状态运行——要么作为 CI 运行器上的非交互式步骤，要么作为沙箱容器中的 Agent SDK 服务——CI/CD 打法覆盖部署和模型访问选项。因为运行是无状态且非交互的，一个循环可以在没有人启动它的情况下开始和结束。</li>
+    <li>智能体把它的诊断写成阶段 1：规划格式的 <code class="inline">intent.md</code>，涵盖异常及其证据、预期结果、受影响的系统以及待解决问题。从那里起，这个发现就像其他任何内容一样流经流水线。</li>
+    <li>服务负责人或值班工程师分类队列，把面向产品的发现路由给产品负责人。立即修复、排期、或驳回。驳回会调校控制带，帮助降低噪音。</li>
+    <li>当修复上线时，为事件添加一条评测（持续评测打法），确保这类问题在未来得到保护。</li>
+  </ol>
+
+  <div class="code-block">
+    <div class="code-label">它长什么样（例如：监控 CI 测试失败率的 bands.yaml）</div>
+    <pre><code>metric: ci_test_failure_rate
+baseline: rolling_30d
+rules: western_electric
+tiers:
+  1sigma: { action: log }
+  2sigma: { action: diagnose,
+            tools: "Read,Grep,Bash(gh run view *)" }
+  3sigma: { action: propose,
+            routes: [pull_request, runbook:rollback-deploy] }</code></pre>
+  </div>
+
+  <h3>治理考量</h3>
+  <p>分级边界由版本控制的配置强制执行，权限和托管设置拒绝生产访问。调用、发现和分类决策连同时间戳一起被记录。服务负责人分类并批准发现，产生的变更走正常的 PR 评审关卡，而智能体可能触发的运行手册事先已经过批准。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>从控制带被突破到分类队列中出现 <code class="inline">intent.md</code> 的时间，对比旧流程中从事件到复盘行动的时间。检测脚本的日志包含突破时间戳和事件分级。</dd>
+    <dt>滞后指标</dt>
+    <dd>变成已合并修复的发现占比（分类队列对实际 PR 历史），以及同类事件的重复发生次数——随着修复为评测套件添加用例，这一数字应当下降。</dd>
+  </dl>
+
+  <h4>示例</h4>
+  <ul>
+    <li>当 CI 测试失败率突破 3σ 时，智能体隔离不稳定测试或开出回滚 PR，由评审关卡决定。</li>
+    <li>当部署后 5xx 率在窗口内有一次部署的情况下突破 3σ 时，智能体触发现有的回滚流水线。</li>
+    <li>当 PR 周期时间触发漂移规则时，智能体为工程领导层写一份报告——这证明该装置对流程指标和生产指标都有效。</li>
+  </ul>
+
+  <p>检测保持确定性。一旦控制带被突破，Claude 就被唤起，而分级设定它可以做什么。</p>
+
+  <h3>周期性代码库扫描</h3>
+  <p>安全扫描是某个特定模型下、对某个时点代码库的陈述——而两半都会过时：代码每周都在变，每一代模型都会发现上一代漏掉的漏洞。AI 原生的答案是按计划运行扫描，调用路径上没有人类，并让它发现的内容像代码库的任何其他变更一样走同样的关卡。</p>
+
+  <p>Claude Security 是计划扫描的托管形态。连接一个 GitHub 仓库，扫描就在 Anthropic 的基础设施上运行，每条发现先被验证、再被报告，并附上置信度评级。建议的补丁在网页版 Claude Code 中被评审和应用。组织无需访问模型本身，就能获得这些发现。</p>
+
+  <div class="compare">
+    <div class="cmp-card cmp-traditional">
+      <span class="cmp-tag">传统方式</span>
+      <p>安全扫描是一次性事件：在发布或审计前启动一次扫描。报告进入跟踪器，积压被手工消化，直到下一次事件。期间写出的代码，只靠 PR 评审抓到什么算什么。</p>
+    </div>
+    <div class="cmp-card cmp-ainative">
+      <span class="cmp-tag">AI 原生</span>
+      <p>扫描按计划针对每个已连接的仓库运行，用最强大的可用模型，发现先被验证、再被任何人读到。每条发现都按"控制带被突破"的方式处理：适合一个 PR 的修复走评审关卡，更大的内容变成 <code class="inline">intent.md</code>。覆盖面以最近一次运行来标注日期，而不是以第一次运行。</p>
+    </div>
+  </div>
+
+  <h3>如何开始</h3>
+
+  <div class="panel">
+    <span class="p-label">前置条件</span>
+    <p>PR 评审关卡和作为审批关卡的钩子（阶段 5：部署），让发现像任何其他变更一样走评审。对于大到放不进单个 PR 的发现，需要阶段 1：规划的 <code class="inline">intent.md</code> 格式。</p>
+  </div>
+  <div class="panel">
+    <span class="p-label">基础设施</span>
+    <p>Claude Security 在公开测试版中对 Claude Enterprise 组织开放。它需要在目标仓库上安装 Anthropic GitHub App（云托管的 github.com）、启用网页版 Claude Code、开启带消费限额的 Extra Usage、为运行扫描的人员提供高级席位，并由管理员在 <code class="inline">claude.ai/admin-settings/claude-code</code> 打开该功能。扫描按 Mythos 5 费率按用量计费，因此消费限额应与仓库的规模和数量匹配。</p>
+  </div>
+
+  <h4>如何执行</h4>
+  <ol>
+    <li>安全负责人连接仓库，并按仓库、服务或团队把它们组织成项目，让发现的归属从一开始就清晰。</li>
+    <li>对最关键的仓库运行首次全量扫描，包括那些之前被其他工具或更早模型扫描过的。把首次扫描当作基线——它很可能会在被认为是干净的代码中浮现发现。</li>
+    <li>为每个项目设置计划。每周一次是活跃开发服务的合理默认；对于庞大或混合的仓库，把扫描限定到目录或分支。</li>
+    <li>带着置信度评级分类发现。带理由地驳回——驳回被记录，同一条发现不会在下一次运行时作为新的返回。</li>
+    <li>对于有界的发现，在网页版 Claude Code 中打开建议的补丁、评审它，并让它像任何其他变更一样走 PR 评审关卡。提出修复的智能体没有批准它的路径。</li>
+    <li>对于比一个补丁更宽泛的内容——比如架构弱点或跨服务重复的模式——按阶段 1 的格式写成 <code class="inline">intent.md</code>，从规划阶段开始。</li>
+    <li>当修复发布到生产环境时，为这个漏洞类别向持续评测打法中的套件添加一条评测，让引导智能体的配置从此接受针对该类别的测试。</li>
+    <li>把发现导出为 CSV 或 Markdown，或使用 webhooks，让组织现有的跟踪器和审计系统继续作为审计员预期它们所在的记录系统。</li>
+  </ol>
+
+  <h3>治理考量</h3>
+  <p>扫描在组织的管理控制下运行——连接哪些仓库、谁持有扫描席位、消费限额是多少，全部集中设定。每条发现都有验证结果和置信度评级，每次驳回都有理由，因此扫描历史就是一份"发现了什么、修复了什么、有意接受了什么"的审计记录。</p>
+  <p>修复通过 PR 评审关卡和分支保护到达生产环境，而不是从扫描本身直接发布。Claude Security 是对现有静态分析和依赖扫描的增强。确定性检查留在 CI 中，模型驱动的扫描则覆盖那些检查本就不是为发现而建的、依赖上下文的漏洞。</p>
+
+  <h3>如何衡量</h3>
+  <dl class="kv">
+    <dt>领先指标</dt>
+    <dd>已连接仓库按计划扫描的占比，以及从发现被报告到其补丁进入 PR 评审关卡的时间——从扫描历史和 PR 元数据读取。</dd>
+    <dt>滞后指标</dt>
+    <dd>计划扫描发现的漏洞，对比在生产中或由外部报告发现的漏洞——来自事件跟踪器；以及经历过几轮扫描的仓库上、每次扫描发现数量的趋势——随着修复和评测的积累应当下降。</dd>
+  </dl>
+
+  <h3>Claude Tag：随时候命</h3>
+  <p>事件也可以通过其他方式到达，例如 Slack 或 Teams 这类工作通讯应用。事件可能是一条晚上 10 点、在事件频道上请求紧急修复的 Slack 消息——而现在可以立即处理。Claude Tag（公开测试版，目前可用于 Slack）让 Claude 以自己的身份成为这些频道的成员，因此每起新事件都有一位第一响应者，而响应本身成为未来事件循环和记忆的一部分。</p>
+
+  <p>对话和机构知识留在频道里，频道中的任何人都能引导和采取响应行动。任何团队成员都能实时测试假设、探索新选项、展开调查，频道历史增加可审计性。通过 MCP 访问，Claude 验证指标回到基线并在线程中确认，把复盘写到受版本控制的经验文件中，供未来的调查读取。</p>
+
+  <p>事件不是 Claude Tag 接手的唯一工作。在工单上被 @提及（通过 MCP），或在频道中被询问，Claude 都以同样的方式分类工作。一个小的、有良好边界的问题修复作为 PR 通过评审关卡到达；更大的内容则写成 <code class="inline">intent.md</code> 交给阶段 1：规划——到那时，循环就开始自我供给。参见：<a class="inline" href="#">Claude Tag 如何在 Anthropic 为 CI/CD 随时候命</a>。</p>
+
+  <figure class="figure">
+    <div class="fig-inner">
+      <svg viewBox="0 0 680 420" width="100%" role="img" aria-label="Claude Tag 在 Slack 频道中随时候命的示意">
+        <!-- 左侧频道栏 -->
+        <rect x="0" y="0" width="150" height="420" rx="10" fill="#f5f3ee"/>
+        <text x="18" y="32" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" fill="#1f1e1d">Anthropic</text>
+        <text x="24" y="62" font-family="Inter,system-ui,sans-serif" font-size="10.5" fill="#8a8680"># general</text>
+        <text x="24" y="90" font-family="Inter,system-ui,sans-serif" font-size="10.5" fill="#8a8680"># dev</text>
+        <rect x="14" y="104" width="122" height="24" rx="5" fill="#d97757" fill-opacity="0.14"/>
+        <text x="24" y="120" font-family="Inter,system-ui,sans-serif" font-size="10.5" font-weight="600" fill="#c96545"># inc-checkout</text>
+
+        <!-- 主聊天区 -->
+        <rect x="150" y="0" width="530" height="420" rx="0" fill="#ffffff"/>
+        <rect x="150" y="0" width="530" height="50" fill="#ffffff"/>
+        <rect x="150" y="50" width="530" height="1" fill="#efede8"/>
+        <text x="170" y="28" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#1f1e1d"># inc-checkout</text>
+        <text x="170" y="43" font-family="Inter,system-ui,sans-serif" font-size="9.5" fill="#8a8680">事件频道 · Claude 以独立身份成为成员</text>
+
+        <!-- 消息 1：R. Mehta -->
+        <circle cx="184" cy="74" r="13" fill="#e8e5df"/>
+        <text x="184" y="78" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="9" font-weight="600" fill="#57534e">RM</text>
+        <text x="208" y="64" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#1f1e1d">R. Mehta</text>
+        <text x="340" y="64" font-family="Inter,system-ui,sans-serif" font-size="9.5" fill="#a8a29e">22:04</text>
+        <text x="208" y="84" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">Checkout 的 5xx 率从 21:40 部署后</text>
+        <text x="208" y="102" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">一直在攀升。<tspan font-weight="600" fill="#d97757">@claude</tspan> 看一眼？</text>
+
+        <!-- 消息 2：Claude -->
+        <circle cx="184" cy="160" r="13" fill="#d97757"/>
+        <path d="M 184 150 l 2.2 4.6 5 0.7 -3.6 3.5 0.8 5 -4.4 -2.3 -4.4 2.3 0.8 -5 -3.6 -3.5 5 -0.7 z" fill="#ffffff"/>
+        <text x="208" y="150" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#1f1e1d">Claude</text>
+        <text x="340" y="150" font-family="Inter,system-ui,sans-serif" font-size="9.5" fill="#a8a29e">22:07</text>
+        <text x="208" y="170" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">收到——正在把错误特征和部署 diff 对比。</text>
+        <text x="208" y="188" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">原因像是新的缓存键丢了租户 ID。回滚</text>
+        <text x="208" y="206" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">今天早上已在 staging 演练过，要我现在执行吗？</text>
+
+        <!-- 消息 3：R. Mehta -->
+        <circle cx="184" cy="254" r="13" fill="#e8e5df"/>
+        <text x="184" y="258" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="9" font-weight="600" fill="#57534e">RM</text>
+        <text x="208" y="244" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#1f1e1d">R. Mehta</text>
+        <text x="340" y="244" font-family="Inter,system-ui,sans-serif" font-size="9.5" fill="#a8a29e">22:08</text>
+        <text x="208" y="264" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">去。</text>
+
+        <!-- 消息 4：Claude -->
+        <circle cx="184" cy="322" r="13" fill="#d97757"/>
+        <path d="M 184 312 l 2.2 4.6 5 0.7 -3.6 3.5 0.8 5 -4.4 -2.3 -4.4 2.3 0.8 -5 -3.6 -3.5 5 -0.7 z" fill="#ffffff"/>
+        <text x="208" y="312" font-family="Inter,system-ui,sans-serif" font-size="11" font-weight="600" fill="#1f1e1d">Claude</text>
+        <text x="340" y="312" font-family="Inter,system-ui,sans-serif" font-size="9.5" fill="#a8a29e">22:12</text>
+        <text x="208" y="332" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">已回滚。5xx 率已回到控制带内，复盘已</text>
+        <text x="208" y="350" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#1f1e1d">写入 <tspan font-family="'JetBrains Mono',monospace" font-size="10" fill="#d97757">lessons/2026-06-checkout-cache.md</tspan>。</text>
+
+        <!-- 底部输入框 -->
+        <rect x="170" y="376" width="490" height="32" rx="8" fill="#faf9f5" stroke="#e8e5df"/>
+        <text x="188" y="396" font-family="Inter,system-ui,sans-serif" font-size="11" fill="#a8a29e">消息 #inc-checkout</text>
+      </svg>
+    </div>
+    <figcaption>Claude Tag 示意：作为 Slack 频道成员，直接在事件中诊断、请求授权、触发回滚，并写入复盘。</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="callout-tag">审计追踪</span>
+    <p><strong>频道就是审计记录：</strong>请求、诊断、人类授权和修复，都留在事件被处理的地方。</p>
+  </div>
+
+  <!-- ===================== 结语 ===================== -->
+  <h2 id="sec-closing" class="closing">结语</h2>
+
+  <p>模型和工具链已经变得更加先进，让组织不仅能改造自己产出代码的方式，还能改造整个软件开发生命周期。</p>
+
+  <p>这场改造把人类判断保持在流程的中心，并顾及大型企业组织的治理与监管要求。</p>
+
+  <p>本指南汇集了我们 Applied AI 团队每天为客户执行的许多真实最佳实践，希望它能成为一份实用、可操作的材料。</p>
+
+  <p><strong>循环持续运转。人类判断保持在它之上。</strong></p>
+
+  <h3>资源与致谢</h3>
+  <p>下面的文档是平台团队设置那些控制所需的内容，大致按你推出它们的顺序排列。</p>
+
+  <div class="resource-grid">
+    <a class="resource-card" href="https://code.claude.com/docs/en/admin-setup">
+      <span class="rc-title">为你的组织设置 Claude Code — 管理决策图；从这里开始</span>
+      <span class="rc-url">code.claude.com/docs/en/admin-setup</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/settings">
+      <span class="rc-title">设置参考与优先级，包括每一个仅托管可用的键</span>
+      <span class="rc-url">code.claude.com/docs/en/settings</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/server-managed-settings">
+      <span class="rc-title">来自 Claude 管理控制台的服务器托管设置</span>
+      <span class="rc-url">code.claude.com/docs/en/server-managed-settings</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/permissions">
+      <span class="rc-title">权限</span>
+      <span class="rc-url">code.claude.com/docs/en/permissions</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/sandboxing">
+      <span class="rc-title">沙箱化 — 操作系统级文件系统与网络隔离</span>
+      <span class="rc-url">code.claude.com/docs/en/sandboxing</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/hooks-guide">
+      <span class="rc-title">钩子 — 指南</span>
+      <span class="rc-url">code.claude.com/docs/en/hooks-guide</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/hooks">
+      <span class="rc-title">钩子 — 参考</span>
+      <span class="rc-url">code.claude.com/docs/en/hooks</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/skills">
+      <span class="rc-title">技能</span>
+      <span class="rc-url">code.claude.com/docs/en/skills</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/plugin-marketplaces">
+      <span class="rc-title">插件与私有市场 — 技能和钩子如何在组织范围内分发</span>
+      <span class="rc-url">code.claude.com/docs/en/plugin-marketplaces</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/managed-mcp">
+      <span class="rc-title">托管 MCP — 对智能体工具面的集中控制</span>
+      <span class="rc-url">code.claude.com/docs/en/managed-mcp</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/third-party-integrations">
+      <span class="rc-title">企业部署概览 — Bedrock、Vertex、Foundry</span>
+      <span class="rc-url">code.claude.com/docs/en/third-party-integrations</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/network-config">
+      <span class="rc-title">企业网络配置</span>
+      <span class="rc-url">code.claude.com/docs/en/network-config</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/monitoring-usage">
+      <span class="rc-title">监控（OpenTelemetry）</span>
+      <span class="rc-url">code.claude.com/docs/en/monitoring-usage</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/analytics">
+      <span class="rc-title">分析仪表盘</span>
+      <span class="rc-url">code.claude.com/docs/en/analytics</span>
+    </a>
+    <a class="resource-card" href="https://platform.claude.com/docs/en/manage-claude/compliance-api">
+      <span class="rc-title">合规 API — 企业活动流、聊天检索与删除</span>
+      <span class="rc-url">platform.claude.com/docs/en/manage-claude/compliance-api</span>
+    </a>
+    <a class="resource-card" href="https://code.claude.com/docs/en/security">
+      <span class="rc-title">安全模型</span>
+      <span class="rc-url">code.claude.com/docs/en/security</span>
+    </a>
+  </div>
+
+  <p class="thanks">感谢 Jim Blackhurst、Will Steuk 和 Jamal Arif 对本指南的贡献。本指南受到他们此前大量工作的启发，并建立在其之上。</p>
+</article>
+
+<!-- ===================== 页脚 ===================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" stroke="#1f1e1d" stroke-width="2.4" fill="none"/>
+            <circle cx="16" cy="16" r="6.5" fill="#d97757"/>
+          </svg>
+          <span style="font-weight:600; font-size:16px;">Anthropic</span>
+        </div>
+        <p class="footer-note">本页面为《The AI-Native SDLC playbook》的中文翻译复刻版，用于排版与风格还原。原文 © Anthropic PBC，2026 年 8 月 21 日发布。</p>
+      </div>
+      <div class="footer-col">
+        <h5>产品</h5>
+        <ul>
+          <li><a href="#">Claude</a></li>
+          <li><a href="#">Claude Code</a></li>
+          <li><a href="#">Claude Enterprise</a></li>
+          <li><a href="#">Claude Cowork</a></li>
+          <li><a href="#">Claude Design</a></li>
+          <li><a href="#">Claude Security</a></li>
+          <li><a href="#">Claude Tag</a></li>
+          <li><a href="#">定价</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>公司</h5>
+        <ul>
+          <li><a href="#">Anthropic</a></li>
+          <li><a href="#">职业机会</a></li>
+          <li><a href="#">研究</a></li>
+          <li><a href="#">新闻</a></li>
+          <li><a href="#">政策</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>资源</h5>
+        <ul>
+          <li><a href="#">博客</a></li>
+          <li><a href="#">社区</a></li>
+          <li><a href="#">客户案例</a></li>
+          <li><a href="#">开发者文档</a></li>
+          <li><a href="#">支持中心</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Claude 平台</h5>
+        <ul>
+          <li><a href="#">开发者文档</a></li>
+          <li><a href="#">定价</a></li>
+          <li><a href="#">生态系统</a></li>
+          <li><a href="#">AWS 上的 Claude</a></li>
+          <li><a href="#">Google Cloud</a></li>
+          <li><a href="#">Microsoft Foundry</a></li>
+          <li><a href="#">控制台登录</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Anthropic PBC</span>
+      <span>·</span>
+      <a href="#">隐私政策</a>
+      <span>·</span>
+      <a href="#">使用条款</a>
+      <span>·</span>
+      <a href="#">负责任披露政策</a>
+      <span style="margin-left:auto; display:flex; gap:16px;">
+        <a href="#">X</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">YouTube</a>
+        <a href="#">Instagram</a>
+      </span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
