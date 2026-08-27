@@ -667,30 +667,26 @@
           <text x="459" y="509" font-size="12.5" font-weight="600" fill="#1f1e1d">闭合循环</text>
         </g>
 
-        <!-- 箭头 -->
+        <!-- 箭头（按原图连接关系：技能→PR评审、钩子→CI/CD） -->
         <g stroke="#6e6c66" stroke-width="1.7" fill="none">
-          <!-- 捕获意图 → 需求与设计（穿过黑2行左侧空隙） -->
-          <path d="M 76 78 L 76 250" marker-end="url(#arrow2)"/>
+          <!-- 捕获意图 → 需求与设计（斜线穿过左侧空隙） -->
+          <path d="M 76 78 L 83 250" marker-end="url(#arrow2)"/>
           <!-- 捕获意图 → 闭合循环（左侧长弧，闭环） -->
           <path d="M 42 80 C 40 200 42 300 52 360 C 75 430 250 455 355 472" marker-end="url(#arrow2)"/>
           <!-- CLAUDE.md → 技能 -->
           <path d="M 200 78 Q 182 112 172 142" marker-end="url(#arrow2)"/>
           <!-- CLAUDE.md → 子代理 -->
           <path d="M 215 78 Q 250 112 300 142" marker-end="url(#arrow2)"/>
-          <!-- CLAUDE.md → 评测 -->
-          <path d="M 240 78 Q 340 112 445 142" marker-end="url(#arrow2)"/>
           <!-- 反馈回路 → 子代理（虚线） -->
           <path d="M 335 78 L 328 142" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
           <!-- 反馈回路 → 评测 -->
           <path d="M 375 78 Q 420 112 450 142" marker-end="url(#arrow2)"/>
-          <!-- 钩子 → 评测 -->
-          <path d="M 470 78 Q 458 112 452 142" marker-end="url(#arrow2)"/>
-          <!-- 钩子 → PR 评审（右侧绕行） -->
-          <path d="M 512 78 C 575 160 570 240 505 253" marker-end="url(#arrow2)"/>
+          <!-- 钩子 → CI/CD（右侧长弧绕行） -->
+          <path d="M 495 78 C 570 150, 575 285, 505 358" marker-end="url(#arrow2)"/>
           <!-- 技能 → 需求与设计（虚线） -->
           <path d="M 158 189 Q 140 222 130 252" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
-          <!-- 技能 → 评测（虚线，上方绕行） -->
-          <path d="M 229 155 C 280 118 350 118 399 155" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
+          <!-- 技能 → PR 评审（右下长斜线） -->
+          <path d="M 205 189 L 425 250" marker-end="url(#arrow2)"/>
           <!-- 评测 → PR 评审 -->
           <path d="M 459 189 L 459 252" marker-end="url(#arrow2)"/>
           <!-- PR 评审 → CI/CD -->
