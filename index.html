@@ -669,18 +669,16 @@
 
         <!-- 箭头 -->
         <g stroke="#6e6c66" stroke-width="1.7" fill="none">
-          <!-- 捕获意图 → 需求与设计（长箭头，贯穿两行） -->
+          <!-- 捕获意图 → 需求与设计（穿过黑2行左侧空隙） -->
           <path d="M 76 78 L 76 250" marker-end="url(#arrow2)"/>
+          <!-- 捕获意图 → 闭合循环（左侧长弧，闭环） -->
+          <path d="M 42 80 C 40 200 42 300 52 360 C 75 430 250 455 355 472" marker-end="url(#arrow2)"/>
           <!-- CLAUDE.md → 技能 -->
           <path d="M 200 78 Q 182 112 172 142" marker-end="url(#arrow2)"/>
-          <!-- CLAUDE.md → 子代理 -->
-          <path d="M 215 78 Q 255 112 300 142" marker-end="url(#arrow2)"/>
           <!-- 反馈回路 → 子代理（虚线） -->
           <path d="M 335 78 L 328 142" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
           <!-- 钩子 → 评测 -->
           <path d="M 470 78 Q 458 112 452 142" marker-end="url(#arrow2)"/>
-          <!-- 计划模式 → 闭合循环（右侧长弧） -->
-          <path d="M 592 80 C 650 200 640 420 522 474" marker-end="url(#arrow2)"/>
           <!-- 技能 → 需求与设计（虚线） -->
           <path d="M 158 189 Q 140 222 130 252" stroke-dasharray="5 4" marker-end="url(#arrow2)"/>
           <!-- 评测 → PR 评审 -->
